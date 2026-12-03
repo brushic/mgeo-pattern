@@ -21,7 +21,10 @@ html,body{margin:0;height:100%;background:#07080f;color:var(--ink);font:13px/1.3
 #panel{width:368px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .head{padding:16px 20px 12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .helpBtn{flex:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer}
-.helpBtn:hover{border-color:#43D7FF88;color:var(--ocean)}
+.hbtns{display:flex;gap:6px;flex:none}
+.helpBtn.ic{padding:6px 8px;display:flex;align-items:center}
+.helpBtn:disabled{opacity:.35;cursor:default;border-color:var(--line);color:var(--mute)}
+.helpBtn:hover:not(:disabled){border-color:#43D7FF88;color:var(--ocean)}
 #help{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:10}
 #help.on{display:flex}
 #help .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(640px,92vw);max-height:86vh;display:flex;flex-direction:column}
@@ -97,6 +100,17 @@ button.primary:hover{background:#6fe2ff;border-color:#6fe2ff}
 .link{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;padding:2px 0;text-decoration:underline;text-decoration-color:#8c93b855;text-underline-offset:3px}
 .link:hover{color:var(--ocean)}
 #ui .hint2{color:var(--mute);font-size:12px;margin:8px 0 12px}
+#ui .gopts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#ui .gopt{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center;transition:all .12s}
+#ui .gopt:hover{border-color:#43D7FF88}
+#ui .gopt.on{border-color:var(--ocean);background:#43D7FF1f;color:var(--ocean);font-weight:600}
+#ui .gbar{display:block;height:8px;border-radius:4px}
+#ui .gwrap{position:relative;padding:3px 0 0;margin:6px 8px 0}
+#ui .gwrap .gbar{margin:0 -8px}
+#ui .gh{position:absolute;top:-1px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0008,0 2px 6px #0008;cursor:ew-resize;touch-action:none}
+#ui .gh:hover{transform:scale(1.15)}
+#ui .gn{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums;pointer-events:none}
+.link.act{color:var(--ocean)}
 #status{color:var(--mute);font-size:12px;margin-top:8px;min-height:16px;text-align:center}
 #status:empty{display:none}
 audio{width:100%;margin:8px 0 12px;height:34px;display:none}
@@ -110,7 +124,7 @@ audio{width:100%;margin:8px 0 12px;height:34px;display:none}
 <div id="app">
   <div id="stage"><canvas id="cv"></canvas><svg id="logo" preserveAspectRatio="xMidYMid meet" viewBox="714 402 322 279" xmlns="http://www.w3.org/2000/svg"><path d="M 954.3125 541.390625 L 875.367188 404.65625 L 796.421875 541.390625 L 717.476562 678.128906 L 1033.257812 678.128906 Z" fill="#43D7FF"/><path d="M 875.367188 475.566406 C 873.109375 475.566406 871.277344 477.398438 871.277344 479.652344 L 871.277344 480.195312 C 868.953125 478.800781 867.378906 476.277344 867.378906 473.367188 C 867.378906 468.957031 870.957031 465.382812 875.367188 465.382812 C 879.777344 465.382812 883.351562 468.957031 883.351562 473.367188 C 883.351562 476.277344 881.777344 478.800781 879.453125 480.195312 L 879.453125 479.652344 C 879.453125 477.398438 877.621094 475.566406 875.367188 475.566406 M 961.148438 596.09375 C 953.902344 603.015625 943.777344 610.730469 934.421875 616.398438 C 933.226562 617.121094 933.179688 618.824219 934.328125 619.617188 C 935.917969 620.707031 937.324219 621.53125 938.304688 622.152344 C 925.300781 634.136719 905.761719 640.375 884.007812 641.660156 L 884.007812 539.703125 L 917.460938 532.261719 C 918.222656 532.09375 918.765625 531.414062 918.765625 530.632812 L 918.765625 524.890625 C 918.765625 523.972656 918.019531 523.222656 917.097656 523.222656 L 884.007812 523.222656 L 884.007812 495.871094 C 884.007812 494.949219 883.261719 494.203125 882.339844 494.203125 L 879.453125 494.203125 L 879.453125 488.789062 C 886.289062 486.980469 891.332031 480.773438 891.332031 473.367188 C 891.332031 464.550781 884.183594 457.398438 875.367188 457.398438 C 866.546875 457.398438 859.398438 464.550781 859.398438 473.367188 C 859.398438 480.773438 864.445312 486.980469 871.277344 488.789062 L 871.277344 494.203125 L 868.394531 494.203125 C 867.472656 494.203125 866.722656 494.949219 866.722656 495.871094 L 866.722656 523.222656 L 833.636719 523.222656 C 832.714844 523.222656 831.96875 523.972656 831.96875 524.890625 L 831.96875 530.632812 C 831.96875 531.414062 832.511719 532.09375 833.273438 532.261719 L 866.722656 539.703125 L 866.722656 641.660156 C 844.96875 640.375 825.433594 634.136719 812.425781 622.152344 C 813.40625 621.53125 814.816406 620.707031 816.402344 619.617188 C 817.554688 618.824219 817.503906 617.121094 816.308594 616.398438 C 806.953125 610.730469 796.828125 603.015625 789.585938 596.09375 C 788.175781 594.746094 785.777344 596.210938 786.460938 598.039062 C 800.53125 635.765625 836.09375 658.367188 875.367188 658.367188 C 914.640625 658.367188 950.199219 635.765625 964.273438 598.039062 C 964.953125 596.210938 962.554688 594.746094 961.148438 596.09375 Z" fill="#0F1021"/><path d="M 879.453125 480.195312 C 881.78125 478.800781 883.351562 476.277344 883.351562 473.367188 C 883.351562 468.957031 879.777344 465.382812 875.367188 465.382812 C 870.957031 465.382812 867.382812 468.957031 867.382812 473.367188 C 867.382812 476.277344 868.953125 478.800781 871.277344 480.195312 L 871.277344 479.652344 C 871.277344 477.398438 873.109375 475.566406 875.367188 475.566406 C 877.625 475.566406 879.453125 477.398438 879.453125 479.652344 Z" fill="#43D7FF"/></svg><canvas id="giz" title="Наведите на цветное кольцо — подсветится ось, тяните вдоль него. Внешнее кольцо — поворот в плоскости экрана. Шар — свободное вращение. Двойной клик — сброс."></canvas><div id="hud"></div><div id="hint">тяните — вращение · Shift — поворот в плоскости · колесо — масштаб · зажатое колесо или пробел — сдвиг · двойной клик — сброс ракурса</div></div>
   <aside id="panel">
-    <header class="head"><div><h1>Bathyscan 9000</h1><p class="sub">Морская геодезия</p></div><button class="helpBtn" id="helpBtn" title="Руководство">Справка</button></header>
+    <header class="head"><div><h1>Bathyscan 9000</h1><p class="sub">Морская геодезия · v3</p></div><div class="hbtns"><button class="helpBtn ic" id="undoBtn" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3 2.5 6l3 3"/><path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H6"/></svg></button><button class="helpBtn ic" id="redoBtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l3 3-3 3"/><path d="M13.5 6H6a3.5 3.5 0 0 0 0 7h4"/></svg></button><button class="helpBtn" id="helpBtn" title="Руководство">Справка</button></div></header>
     <nav id="tabs"></nav>
     <div id="ui"></div>
     <footer id="dock"><div class="grid2" id="dockMain"></div><div id="status"></div></footer>
@@ -128,8 +142,13 @@ audio{width:100%;margin:8px 0 12px;height:34px;display:none}
 <h4>Управление мышью</h4><ul>
 <li>Тяните по сцене — вращение. С зажатым <kbd>Shift</kbd> — поворот в плоскости экрана.</li>
 <li>Колесо — масштаб. Зажатое колесо или <kbd>Пробел</kbd> с перетаскиванием — сдвиг.</li>
-<li>Двойной клик — сброс ракурса.</li>
+<li>Двойной клик — сброс ракурса. Если фигура крутится не в ту сторону, переключите «Инвертировать наклон (вверх-вниз)» на вкладке «Камера».</li>
 <li>Сфера в углу: наведите на цветное кольцо и тяните вдоль него — вращение вокруг этой оси; внешнее кольцо — поворот в плоскости; шар — свободное вращение.</li></ul>
+<p>На вкладке «Форма» блок «Скручивание (Twist)» скручивает плоскость точек вдоль выбранной оси, как деформатор Twist в 3D-программах: «Угол» задаёт, на сколько градусов повернётся плоскость от одного края до другого, «Сдвиг твиста» двигает точку, где скручивания нет, вдоль оси, а «Направление оси» поворачивает саму ось внутри плоскости.</p>
+<h4>Градиент</h4><p>На вкладке «Точки» включите «Покрасить градиентом»: цвет привязан к высоте рельефа. Самые низкие точки голубые, зелёный достигается на трёх четвертях высоты, самые высокие жёлтые. Три кружка на полосе — это положение цветов: потяните любой, чтобы сдвинуть голубой, зелёный или жёлтый вдоль высоты. «Сбросить» возвращает 33 / 67 / 100, «Перевернуть» меняет порядок, «Сдвиг» поднимает или опускает всё сразу. «Ступени цвета» задают число оттенков: в SVG каждый оттенок — отдельная группа точек, это удобно для трафаретной печати.</p>
+<p>На вкладке «Камера» кнопки «Изометрия» дают чистую изометрию с трёх сторон, а X, Y, Z ставят вид строго вдоль соответствующей оси. Ползунок «Крен камеры» вращает кадр вокруг оси объектива, как поворот горизонта у фотоаппарата. Остальные повороты при этом не меняются.</p>
+<p>На вкладке «Точки» в блоке «Распределение» ползунок «Поворот матрицы точек» поворачивает саму решётку точек в плоскости листа. Рельеф и границы листа остаются на месте.</p>
+<h4>Отмена действий</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет последнее изменение, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> или <kbd>Ctrl</kbd>+<kbd>Y</kbd> возвращает его. Работает на любой раскладке. То же делают две стрелки вверху панели. История хранит последние 100 шагов, ползунок и поворот мышью считаются одним шагом.</p>
 <h4>Экспорт для печати</h4><ul>
 <li><b>Скачать SVG</b> — вектор, каждая точка отдельный круг. Размер кадра задаётся форматом на вкладке «Экспорт». «Фон внутри SVG» выключите, если фон не нужен.</li>
 <li><b>Скачать PNG</b> — прозрачный фон, размер задаётся шириной и высотой в пикселях. <b>Копировать</b> кладёт результат в буфер обмена.</li>
@@ -169,9 +188,9 @@ const NOISES = [
 /* ---------- параметры ---------- */
 const BASE = {
   surface: 'wave', noise: 'sine', scale: 1.1, amp: 0.5, octaves: 2, lac: 2.0, gain: 0.5, warp: 0.4, steps: 9, seed: 7, num: '20', numSize: 0.58, numTrack: 0, numHeight: 0.6, numSlope: 1.1, numRound: 0.3, shipSize: 0.8, shipAngle: -8, shipHeight: 0.6, shipSlope: 0.4, shipBreak: 0, shipBend: 0,
-  N: 150, stretch: 1, field: 1.5, size: 2, sizeVar: 0.25, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
-  rx: -62, ry: 0, rz: -8, rv: 0, px: 0, py: 0, hide: false, pngW: 4000, pngH: 4000, keepSize: false, hideN: 0.08, hideReach: 0, hideCell: 3, hideTol: 0.03, proj: 'ortho', persp: 0.5, zoom: 1,
-  bg: '#0F1021', fg: '#43D7FF', accent: '#FFFFFF', accentShare: 0, bgInSvg: true, format: 'fit',
+  N: 150, stretch: 1, gridRot: 0, field: 1.5, size: 2, sizeVar: 0.25, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
+  rx: -62, ry: 0, rz: -8, rv: 0, camRoll: 0, px: 0, py: 0, hide: false, pngW: 4000, pngH: 4000, keepSize: false, hideN: 0.08, hideReach: 0, hideCell: 3, hideTol: 0.03, proj: 'ortho', persp: 0.5, zoom: 1,
+  bg: '#0F1021', fg: '#43D7FF', accent: '#FFFFFF', accentShare: 0, bgInSvg: true, format: 'fit', grad: false, invRot: true, invRotV: 1, twist: 0, twistAxis: 0, twistShift: 0, gradFlip: false, gradStops: [0.33, 0.67, 1], gradShift: 0, gradSteps: 24,
   speed: 0.35, influence: 1, smooth: 0.8, demoBpm: 54, rip: 0.6, ripSpeed: 0.9, ripWidth: 0.6, ripMode: 'center', flow: 0.5, t: 0, play: false
 };
 const PRESETS = {
@@ -191,8 +210,8 @@ const DEFMAP = [{ b: 'low', t: 'amp', g: 0.3 }, { b: 'mid', t: 'warp', g: 0.15 }
 function stopAudio() { audio.on = false; audio.off = {}; audio.ripples = []; state.t += audio.tAcc; audio.tAcc = 0; for (const k in audio.bands) audio.bands[k] = 0; dirtyBuild = true; if (typeof syncT === 'function') syncT(); }
 const cloneMap = () => JSON.parse(JSON.stringify(DEFMAP));
 const state = Object.assign({}, BASE); state.map = cloneMap();
-const DRAW_ONLY = new Set(['keepSize', 'rx', 'ry', 'rz', 'rv', 'px', 'py', 'hideN', 'hideReach', 'hideCell', 'hideTol', 'proj', 'persp', 'zoom', 'size', 'sizeVar', 'sizeNoise', 'sizeDepth', 'edgeFade', 'edgeWidth', 'bg', 'fg', 'accent', 'accentShare', 'bgInSvg', 'format']);
-try { const s = JSON.parse(localStorage.getItem('mgeo-gen-v43') || 'null'); if (s) { Object.assign(state, s); state.play = false; state.accentShare = 0; } } catch (e) {}
+const DRAW_ONLY = new Set(['keepSize', 'rx', 'ry', 'rz', 'rv', 'px', 'py', 'hideN', 'hideReach', 'hideCell', 'hideTol', 'proj', 'persp', 'zoom', 'size', 'sizeVar', 'sizeNoise', 'sizeDepth', 'edgeFade', 'edgeWidth', 'bg', 'fg', 'accent', 'accentShare', 'bgInSvg', 'format', 'grad', 'gradFlip', 'gradStops', 'twist', 'twistAxis', 'invRot', 'camRoll', 'twistShift', 'gradShift', 'gradSteps']);
+try { const s = JSON.parse(localStorage.getItem('mgeo-gen-v44') || 'null'); if (s) { Object.assign(state, s); state.play = false; state.accentShare = 0; if (!s.invRotV) { state.invRot = true; state.invRotV = 1; } if (s.gradShift === -0.25) state.gradShift = 0; if (JSON.stringify(s.gradStops) === '[0,0.75,1]') state.gradStops = [0.33, 0.67, 1]; } } catch (e) {}
 if (!Array.isArray(state.map)) state.map = cloneMap();
 
 /* ---------- 3D simplex noise ---------- */
@@ -388,17 +407,25 @@ function build() {
   const P = Object.assign({}, state);
   if (audio.on) applyOff(P);
   const noise = getNoise(P.seed); const isNum = P.surface === 'number', isShip = P.surface === 'ship'; if (isNum) ensureMask(); if (isShip) ensureShip();
-  const ny = Math.max(8, P.N | 0), nx = Math.min(Math.round(ny * 1.6 * P.stretch), Math.floor(300000 / ny)), total = nx * ny;
+  const ny = Math.max(8, P.N | 0), nx = Math.min(Math.round(ny * 1.6 * P.stretch), Math.floor(300000 / ny));
+  /* поворот матрицы точек в плоскости листа: решётка вращается вокруг центра, лист (прямоугольник) остаётся на месте */
+  const gr = (P.gridRot || 0) * Math.PI / 180, gc = Math.cos(gr), gs = Math.sin(gr), FW = P.field * 1.6, FH = P.field;
+  const UL = Math.abs(gc) + Math.abs(gs) * FH / FW, VL = Math.abs(gs) * FW / FH + Math.abs(gc);
+  const iLo = gr ? Math.floor((1 - UL) / 2 * (nx - 1)) : 0, iHi = gr ? Math.ceil((1 + UL) / 2 * (nx - 1)) : nx - 1;
+  const jLo = gr ? Math.floor((1 - VL) / 2 * (ny - 1)) : 0, jHi = gr ? Math.ceil((1 + VL) / 2 * (ny - 1)) : ny - 1;
+  const gw = iHi - iLo + 1, total = gw * (jHi - jLo + 1);
   if (total > cap) { cap = total; X = new Float32Array(cap); Y = new Float32Array(cap); Z = new Float32Array(cap); V = new Float32Array(cap); R1 = new Float32Array(cap); ED = new Float32Array(cap); NX = new Float32Array(cap); NY = new Float32Array(cap); NZ = new Float32Array(cap); GI = new Int32Array(cap); }
   if (total > gcap) { gcap = total; GX = new Float32Array(gcap); GY = new Float32Array(gcap); GZ = new Float32Array(gcap); }
-  GX.fill(NaN, 0, total); gnx = nx; gny = ny;
+  GX.fill(NaN, 0, total); gnx = gw; gny = jHi - jLo + 1;
   const tt = P.t + (audio.on ? audio.tAcc : 0), tz = tt * 0.35, now = performance.now() / 1000;
   const rp = audio.on && P.rip > 0 ? (audio.ripples = audio.ripples.filter(q => now - q.t0 < 5)) : [];
   let m = 0;
-  for (let j = 0; j < ny; j++) {
-    const v = j / (ny - 1) * 2 - 1, y = v * P.field;
-    for (let i = 0; i < nx; i++) {
-      const u = i / (nx - 1) * 2 - 1, x = u * P.field * 1.6;
+  for (let j = jLo; j <= jHi; j++) {
+    const vL = j / (ny - 1) * 2 - 1, yl = vL * FH;
+    for (let i = iLo; i <= iHi; i++) {
+      const uL = i / (nx - 1) * 2 - 1, xl = uL * FW;
+      const x = gc * xl - gs * yl, y = gs * xl + gc * yl, u = x / FW, v = y / FH;
+      if (gr && (u > 1 + 1e-6 || u < -1 - 1e-6 || v > 1 + 1e-6 || v < -1 - 1e-6)) continue;
       const h = hash2(i, j, P.seed), r1 = (h & 0xffff) / 65535, r2 = ((h >>> 16) & 0xffff) / 65535;
       if (P.thin > 0) {
         const d = noise(x * 1.7 + 31, y * 1.7 + 17, tz * 0.4) * 0.5 + 0.5;
@@ -422,10 +449,12 @@ function build() {
         const d2 = d * cp - sp * sn, z2 = d * sn + sp * cp;
         px += (d2 - d) * nx * w; py += (d2 - d) * ny * w; pz = base + sp * (1 - w) + z2 * w - d * 0 ;
       }
-      X[m] = px; Y[m] = py; Z[m] = pz; V[m] = val + prof * 0.6 + sp * 1.2; R1[m] = r1; ED[m] = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); GI[m] = j * nx + i; GX[j * nx + i] = px; GY[j * nx + i] = py; GZ[j * nx + i] = pz; m++;
+      X[m] = px; Y[m] = py; Z[m] = pz; V[m] = val + prof * 0.6 + sp * 1.2; R1[m] = r1; ED[m] = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); const gi = (j - jLo) * gw + (i - iLo); GI[m] = gi; GX[gi] = px; GY[gi] = py; GZ[gi] = pz; m++;
     }
   }
   count = m;
+  { const st = Math.max(1, Math.floor(m / 4000)), a = []; for (let i = 0; i < m; i += st) a.push(Z[i]); a.sort((u, v) => u - v);
+    gz0 = a.length ? a[Math.floor(a.length * 0.01)] : 0; gz1 = a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 0.99))] : 1; if (gz1 - gz0 < 1e-6) gz1 = gz0 + 1e-6; }
 }
 
 /* ---------- проекция (общая для экрана и SVG) ---------- */
@@ -436,16 +465,44 @@ function rotMatrix() {
   const mul = (A, B) => { const C = new Array(9); for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) C[r * 3 + c] = A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]; return C; };
   const v = E('rv') * Math.PI / 180, cv_ = Math.cos(v), sv_ = Math.sin(v);
   const Rv = [cv_, 0, sv_, 0, 1, 0, -sv_, 0, cv_];
-  return mul(Rv, mul(mul(Rx, Ry), Rz));
+  const base = mul(Rv, mul(mul(Rx, Ry), Rz)), q = (state.camRoll || 0) * Math.PI / 180;
+  if (!q) return base;
+  const cq = Math.cos(q), sq = Math.sin(q);
+  return mul([cq, -sq, 0, sq, cq, 0, 0, 0, 1], base);   /* крен камеры вокруг оси объектива — поворот в плоскости экрана */
+}
+let gz0 = 0, gz1 = 1;
+const GRAD_COLS = ['#43D7FF', '#7BE63A', '#E2F036'], GRAD_DEF = [0.33, 0.67, 1];
+const hex2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const gStops = () => { const a = state.gradStops; return Array.isArray(a) && a.length === 3 ? a : GRAD_DEF; };
+function gradCss(flip) { const p = gStops().map(v => Math.round(v * 1000) / 10); return `linear-gradient(${flip ? 270 : 90}deg,${GRAD_COLS[0]} 0%,${GRAD_COLS[0]} ${p[0]}%,${GRAD_COLS[1]} ${p[1]}%,${GRAD_COLS[2]} ${p[2]}%,${GRAD_COLS[2]} 100%)`; }
+let gradCache = { key: '', cols: [] };
+function gradCols() {
+  const N = Math.max(2, Math.round(state.gradSteps)), P = gStops(), key = N + ':' + P.join(','); if (gradCache.key === key) return gradCache.cols;
+  const C = GRAD_COLS.map(hex2), cols = [];
+  for (let b = 0; b < N; b++) {
+    const t = b / (N - 1); let c;
+    if (t <= P[0]) c = C[0]; else if (t >= P[2]) c = C[2];
+    else { const i = t < P[1] ? 0 : 1, f = Math.max(0, Math.min(1, (t - P[i]) / Math.max(1e-6, P[i + 1] - P[i]))); c = [0, 1, 2].map(k => Math.round(C[i][k] + (C[i + 1][k] - C[i][k]) * f)); }
+    cols.push('#' + c.map(v => v.toString(16).padStart(2, '0')).join(''));
+  }
+  gradCache = { key, cols }; return cols;
+}
+function gradGroups(pr) {
+  const cols = gradCols(), g = cols.map(c => ({ c, ids: [] }));
+  for (let i = 0; i < pr.n; i++) g[pr.cl[i]].ids.push(i);
+  return g.filter(x => x.ids.length);
 }
 function project(W, H, stride = 1) {
   const R = rotMatrix(), half = H / 2 * E('zoom'), cx = W / 2 + state.px * H, cy = H / 2 + state.py * H;
   const rBase = E('size') / 2000 * H * (state.keepSize ? 1 : E('zoom')), sv = state.sizeVar, sn = E('sizeNoise'), sd = state.sizeDepth, pers = 0;
   const ef = state.edgeFade, ew = Math.max(0.02, state.edgeWidth);
-  const xs = new Float32Array(Math.ceil(count / stride)), ys = new Float32Array(xs.length), rs = new Float32Array(xs.length), ac = new Uint8Array(xs.length), zs = state.hide ? new Float32Array(xs.length) : null;
+  const xs = new Float32Array(Math.ceil(count / stride)), ys = new Float32Array(xs.length), rs = new Float32Array(xs.length), ac = new Uint8Array(xs.length), cl = new Uint8Array(xs.length), zs = state.hide ? new Float32Array(xs.length) : null;
+  const gr = state.grad, gN = Math.max(2, Math.round(state.gradSteps)), gSpan = gz1 - gz0;
+  const tsh = state.twistShift * state.field * 1.6, hasTw = Math.abs(state.twist) > 0.01, tax = state.twistAxis * Math.PI / 180, tca = Math.cos(tax), tsa = Math.sin(tax), tk = state.twist * Math.PI / 180 / (2 * state.field * 1.6);
   let n = 0;
   for (let p = 0; p < count; p += stride) {
-    const x = X[p], y = Y[p], z = Z[p];
+    let x = X[p], y = Y[p], z = Z[p]; const zh = z;
+    if (hasTw) { const u = x * tca + y * tsa, vv = -x * tsa + y * tca, ph = (u - tsh) * tk, c = Math.cos(ph), sn = Math.sin(ph), v2 = vv * c - z * sn; z = vv * sn + z * c; x = u * tca - v2 * tsa; y = u * tsa + v2 * tca; }
     const xr = R[0] * x + R[1] * y + R[2] * z, yr = R[3] * x + R[4] * y + R[5] * z, zr = R[6] * x + R[7] * y + R[8] * z;
     const s = 1 / Math.max(0.25, 1 - pers * zr * 0.45);
     const sx = cx + xr * s * half, sy = cy - yr * s * half;
@@ -453,14 +510,17 @@ function project(W, H, stride = 1) {
     if (ef > 0) r *= 1 - ef * (1 - smooth(ED[p] / ew));
     if (r < rBase * 0.03) continue;
     if (sx < -r || sx > W + r || sy < -r || sy > H + r) continue;
-    if (zs) zs[n] = zr; xs[n] = sx; ys[n] = sy; rs[n] = r; ac[n] = 0; n++;
+    if (zs) zs[n] = zr; xs[n] = sx; ys[n] = sy; rs[n] = r; ac[n] = 0;
+    if (gr) { let t = Math.max(0, Math.min(1, (zh - gz0) / gSpan + state.gradShift)); if (state.gradFlip) t = 1 - t; cl[n] = Math.round(t * (gN - 1)); }
+    n++;
   }
   if (zs && n) {   /* настоящая маскировка: поверхность из квадов сетки рисуется в буфер глубины, видны только точки первого слоя */
     const k = Math.min(1, 1400 / Math.max(W, H)), bw = Math.ceil(W * k) + 2, bh = Math.ceil(H * k) + 2, zb = new Float32Array(bw * bh).fill(-1e9);
     const SX = new Float32Array(gnx * gny), SY = new Float32Array(gnx * gny), SZ = new Float32Array(gnx * gny);
     for (let g = 0; g < gnx * gny; g++) {
-      const x = GX[g]; if (x !== x) { SX[g] = NaN; continue; }
-      const y = GY[g], z = GZ[g], xr = R[0] * x + R[1] * y + R[2] * z, yr = R[3] * x + R[4] * y + R[5] * z, zr = R[6] * x + R[7] * y + R[8] * z, sc = 1 / Math.max(0.25, 1 - pers * zr * 0.45);
+      let x = GX[g]; if (x !== x) { SX[g] = NaN; continue; }
+      let y = GY[g], z = GZ[g]; if (hasTw) { const u = x * tca + y * tsa, vv = -x * tsa + y * tca, ph = (u - tsh) * tk, c = Math.cos(ph), sn = Math.sin(ph), v2 = vv * c - z * sn; z = vv * sn + z * c; x = u * tca - v2 * tsa; y = u * tsa + v2 * tca; }
+      const xr = R[0] * x + R[1] * y + R[2] * z, yr = R[3] * x + R[4] * y + R[5] * z, zr = R[6] * x + R[7] * y + R[8] * z, sc = 1 / Math.max(0.25, 1 - pers * zr * 0.45);
       SX[g] = (cx + xr * sc * half) * k; SY[g] = (cy - yr * sc * half) * k; SZ[g] = zr;
     }
     const tri = (a, b, c) => {
@@ -479,11 +539,11 @@ function project(W, H, stride = 1) {
     for (let i = 0; i < n; i++) {
       const bx = Math.min(bw - 1, Math.max(0, Math.round(xs[i] * k))), by = Math.min(bh - 1, Math.max(0, Math.round(ys[i] * k))); let mz = -1e9;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X2 = bx + dx, Y2 = by + dy; if (X2 >= 0 && X2 < bw && Y2 >= 0 && Y2 < bh) { const v = zb[Y2 * bw + X2]; if (v > mz) mz = v; } }
-      if (zs[i] >= mz - 0.04) { xs[m] = xs[i]; ys[m] = ys[i]; rs[m] = rs[i]; ac[m] = ac[i]; m++; }
+      if (zs[i] >= mz - 0.04) { xs[m] = xs[i]; ys[m] = ys[i]; rs[m] = rs[i]; ac[m] = ac[i]; cl[m] = cl[i]; m++; }
     }
     n = m;
   }
-  return { xs, ys, rs, ac, n };
+  return { xs, ys, rs, ac, cl, n };
 }
 
 /* ---------- отрисовка ---------- */
@@ -500,7 +560,13 @@ function draw() {
   const stride = interacting && count > 50000 ? Math.ceil(count / 50000) : 1;
   const pr = project(F.w, F.h, stride);
   ctx.save(); ctx.beginPath(); ctx.rect(fx, fy, fw, fh); ctx.clip();
-  for (let pass = 0; pass < 2; pass++) {
+  if (state.grad) {
+    for (const g of gradGroups(pr)) {
+      ctx.fillStyle = g.c; ctx.beginPath();
+      for (const i of g.ids) { const x = fx + pr.xs[i] * k, y = fy + pr.ys[i] * k, r = Math.max(0.15, pr.rs[i] * k); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); }
+      ctx.fill();
+    }
+  } else for (let pass = 0; pass < 2; pass++) {
     ctx.fillStyle = pass ? state.accent : state.fg; ctx.beginPath();
     for (let i = 0; i < pr.n; i++) {
       if (pr.ac[i] !== pass) continue;
@@ -532,7 +598,10 @@ function change(key) {
   if (!DRAW_ONLY.has(key)) dirtyBuild = true; else dirtyDraw = true;
   save(); kick();
 }
-function save() { try { localStorage.setItem('mgeo-gen-v43', JSON.stringify(state)); } catch (e) {} }
+const hist = { undo: [], redo: [], cur: null, timer: 0, busy: false };
+const histSnap = () => { const o = JSON.parse(JSON.stringify(state)); delete o.t; delete o.play; return JSON.stringify(o); };
+function histCommit() { clearTimeout(hist.timer); const sn = histSnap(); if (hist.cur === null) { hist.cur = sn; return; } if (sn === hist.cur) return; hist.undo.push(hist.cur); if (hist.undo.length > 100) hist.undo.shift(); hist.redo = []; hist.cur = sn; if (window.histBtns) histBtns(); }
+function save() { try { localStorage.setItem('mgeo-gen-v44', JSON.stringify(state)); } catch (e) {} if (!hist.busy) { clearTimeout(hist.timer); hist.timer = setTimeout(histCommit, 350); } }
 
 /* ---------- интерфейс ---------- */
 const ui = $('#ui'), controls = {};
@@ -632,6 +701,10 @@ slider(g2b, 'lac', 'Лакунарность', 1.2, 3.5, 0.05);
 slider(g2b, 'gain', 'Затухание октав', 0.2, 0.9, 0.01);
 
 /* точки */
+const gTw = section(PS, 'Скручивание (Twist)');
+slider(gTw, 'twist', 'Угол скручивания, °', -720, 720, 1);
+slider(gTw, 'twistShift', 'Сдвиг твиста вдоль оси', -1, 1, 0.01);
+slider(gTw, 'twistAxis', 'Направление оси в плоскости, °', 0, 360, 1);
 const g3 = section(PD, 'Размер и плотность');
 slider(g3, 'size', 'Диаметр точек', 0.4, 10, 0.05);
 slider(g3, 'N', 'Плотность', 40, 320, 1);
@@ -639,6 +712,7 @@ slider(g3, 'sizeVar', 'Разброс размеров', 0, 1, 0.01);
 checkbox(g3, 'hide', 'Скрывать перекрытые точки');
 const g3b = section(PD, 'Распределение', { fold: true });
 slider(g3b, 'stretch', 'Вытяжка вдоль линии', 1, 8, 0.1);
+slider(g3b, 'gridRot', 'Поворот матрицы точек в плоскости листа, °', -90, 90, 0.5);
 slider(g3b, 'field', 'Размер поля', 0.6, 3, 0.01);
 slider(g3b, 'sizeNoise', 'Размер по шуму', 0, 1.2, 0.01);
 slider(g3b, 'sizeDepth', 'Размер по глубине', 0, 1.5, 0.01);
@@ -648,17 +722,22 @@ slider(g3b, 'edgeWidth', 'Ширина затухания', 0.05, 0.8, 0.01, nul
 
 /* вид */
 const g4 = section(PC, 'Ракурс');
-const VIEWS = [
-  ['Сверху', { rx: 0, ry: 0, rz: 0, rv: 0 }], ['Высокий', { rx: -35, ry: 0, rz: -10, rv: 0 }], ['Три четверти', { rx: -58, ry: 0, rz: -12, rv: 0 }],
-  ['Диагональ', { rx: -55, ry: 0, rz: -20, rv: 32 }], ['Низкий горизонт', { rx: -78, ry: 0, rz: 0, rv: 0 }], ['Сбоку', { rx: -85, ry: 0, rz: 0, rv: -38 }]
-];
-const VKEYS = ['rx', 'ry', 'rz', 'rv', 'px', 'py', 'zoom'];
-{ const lb = el('div', 'lbl', 'Готовые ракурсы'); g4.appendChild(lb);
+const ISO = -54.7356;   /* истинная изометрия: ось взгляда наклонена на 35.264° к плоскости листа */
+const VIEWS = [['Слева', { rx: ISO, ry: 0, rz: -45, rv: 0, camRoll: 0 }], ['Спереди', { rx: ISO, ry: 0, rz: 45, rv: 0, camRoll: 0 }], ['Справа', { rx: ISO, ry: 0, rz: 135, rv: 0, camRoll: 0 }]];
+const VKEYS = ['rx', 'ry', 'rz', 'rv', 'camRoll', 'px', 'py', 'zoom'];
+{ const lb = el('div', 'lbl', 'Изометрия'); g4.appendChild(lb);
   const box = el('div', 'views');
   VIEWS.forEach(([n, v]) => { const b = el('button', 'btn', n); b.onclick = () => { Object.assign(state, v); change('rx'); refreshAll(); }; box.appendChild(b); });
-  g4.appendChild(box); }
+  g4.appendChild(box);
+  const lb2 = el('div', 'lbl', 'Вид вдоль оси'); lb2.style.marginTop = '10px'; g4.appendChild(lb2);
+  const ax = el('div', 'views');
+  [['X', 'сбоку, вдоль оси X', { rx: -90, ry: 0, rz: 0, rv: -90 }], ['Y', 'спереди, вдоль оси Y', { rx: -90, ry: 0, rz: 0, rv: 0 }], ['Z', 'сверху, вдоль оси Z', { rx: 0, ry: 0, rz: 0, rv: 0 }]].forEach(([n, t, v]) => {
+    const b = el('button', 'btn', n); b.title = 'Вид ' + t; b.onclick = () => { Object.assign(state, v, { camRoll: 0 }); change('rx'); refreshAll(); }; ax.appendChild(b); });
+  g4.appendChild(ax); }
 slider(g4, 'zoom', 'Масштаб', 0.3, 3, 0.01);
+slider(g4, 'camRoll', 'Крен камеры (вокруг оси объектива), °', -180, 180, 0.5);
 checkbox(g4, 'keepSize', 'Не масштабировать точки при зуме');
+checkbox(g4, 'invRot', 'Инвертировать наклон (вверх-вниз)');
 const bm = el('div', 'row'); bm.appendChild(el('div', 'lbl', 'Мои ракурсы'));
 const bmList = el('div', 'bms'); const bmAdd = el('button', 'btn', 'Сохранить текущий ракурс');
 bmAdd.onclick = () => { state.views = state.views || []; const v = {}; VKEYS.forEach(k => v[k] = state[k]); state.views.push(v); save(); renderBm(); };
@@ -679,9 +758,9 @@ slider(fine, 'ry', 'Поворот набок (Y), °', -180, 180, 0.5);
 slider(fine, 'rz', 'Вращение в плоскости, °', -180, 180, 0.5);
 { const r = el('div', 'grid2 mb'); r.style.marginTop = '2px';
   button(r, 'Сбросить ракурс', resetView);
-  button(r, 'Случайный ракурс', () => { state.rx = Math.round(-90 + Math.random() * 120); state.ry = Math.round(-40 + Math.random() * 80); state.rz = Math.round(-60 + Math.random() * 120); state.rv = Math.round(-45 + Math.random() * 90); change('rx'); refreshAll(); });
+  button(r, 'Случайный ракурс', () => { state.rx = Math.round(-90 + Math.random() * 120); state.ry = Math.round(-40 + Math.random() * 80); state.rz = Math.round(-60 + Math.random() * 120); state.rv = Math.round(-45 + Math.random() * 90); state.camRoll = 0; change('rx'); refreshAll(); });
   g4.appendChild(r); }
-function resetView() { const p = PRESETS[state.surface] || PRESETS.depth; state.rx = p.rx; state.ry = p.ry; state.rz = p.rz; state.rv = 0; state.px = 0; state.py = 0; state.zoom = 1; change('rx'); refreshAll(); }
+function resetView() { const p = PRESETS[state.surface] || PRESETS.depth; state.rx = p.rx; state.ry = p.ry; state.rz = p.rz; state.rv = 0; state.camRoll = 0; state.px = 0; state.py = 0; state.zoom = 1; change('rx'); refreshAll(); }
 
 /* ---------- сфера-гизмо в углу (как в Cinema 4D: кольца осей) ---------- */
 const giz = $('#giz'), gctx = giz.getContext('2d'), GS = 128, GC = 64, GR = 38, GRING = 44;
@@ -692,6 +771,7 @@ const rotX = t => { const c = Math.cos(t), s = Math.sin(t); return [1, 0, 0, 0, 
 const rotY = t => { const c = Math.cos(t), s = Math.sin(t); return [c, 0, s, 0, 1, 0, -s, 0, c]; };
 const rotZ = t => { const c = Math.cos(t), s = Math.sin(t); return [c, -s, 0, s, c, 0, 0, 0, 1]; };
 function setFromMatrix(R) {
+  { const q = (state.camRoll || 0) * Math.PI / 180; if (q) { const cq = Math.cos(q), sq = Math.sin(q); R = mm([cq, sq, 0, -sq, cq, 0, 0, 0, 1], R); } }
   const sa = clamp(-R[5], -1, 1), a = Math.asin(sa), ca = Math.cos(a); let v, g;
   if (Math.abs(ca) < 1e-6) { v = 0; g = Math.atan2(-R[1], R[0]); } else { v = Math.atan2(R[2], R[8]); g = Math.atan2(R[3], R[4]); }
   const D = 180 / Math.PI; state.rx = a * D; state.rv = v * D; state.rz = g * D; state.ry = 0;
@@ -742,7 +822,7 @@ let gd = null;
 const gpos = e => { const b = giz.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 giz.addEventListener('pointerdown', e => {
   e.stopPropagation(); const [x, y] = gpos(e), h = gizHit(x, y);
-  gd = { k: h.k === null ? 'ball' : h.k, t: h.t, x: e.clientX, y: e.clientY, a0: Math.atan2(-(y - GC), x - GC), rx: state.rx, rv: state.rv };
+  gd = { k: h.k === null ? 'ball' : h.k, t: h.t, x: e.clientX, y: e.clientY, a0: Math.atan2(-(y - GC), x - GC), rx: state.rx, rv: state.rv, R0: rotMatrix() };
   ghover = (typeof gd.k === 'number' || gd.k === 'out') ? gd.k : null; drawGizmo();
   giz.classList.add('drag'); giz.setPointerCapture(e.pointerId); interacting = true;
 });
@@ -758,9 +838,7 @@ giz.addEventListener('pointermove', e => {
     const a = Math.atan2(-(y - GC), x - GC); let d = a - gd.a0; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
     setFromMatrix(mm(rotZ(d), rotMatrix())); gd.a0 = a;
   } else {
-    const norm = v => ((v + 180) % 360 + 360) % 360 - 180;
-    state.rv = norm(gd.rv + (e.clientX - gd.x) * 1.1); state.rx = clamp(gd.rx + (e.clientY - gd.y) * 1.1, -180, 180);
-    ['rx', 'rv'].forEach(k => controls[k].upd());
+    const kk = 1.1 * Math.PI / 180; setFromMatrix(mm(rotX((e.clientY - gd.y) * kk * (state.invRot ? -1 : 1)), mm(rotY((e.clientX - gd.x) * kk), gd.R0)));
   }
   dirtyDraw = true; kick();
 });
@@ -773,6 +851,33 @@ giz.addEventListener('wheel', e => e.stopPropagation());
 /* цвет */
 const g5 = section(PD, 'Цвет');
 swatches(g5, 'bg', 'Фон'); swatches(g5, 'fg', 'Точки');
+const gG = section(PD, 'Градиент');
+checkbox(gG, 'grad', 'Покрасить градиентом');
+{ const row = el('div', 'row'), top = el('div', 'lbl'); top.style.alignItems = 'center'; top.appendChild(el('span', '', 'Цвет по высоте'));
+  const acts = el('span'); acts.style.display = 'flex'; acts.style.gap = '12px';
+  const rs = el('button', 'link', 'Сбросить'), fl = el('button', 'link', 'Перевернуть'); acts.append(rs, fl); top.appendChild(acts); row.appendChild(top);
+  const wrap = el('div', 'gwrap'), bar = el('span', 'gbar'), hs = [], ns = [];
+  bar.style.height = '10px'; wrap.appendChild(bar);
+  for (let i = 0; i < 3; i++) {
+    const h = el('div', 'gh'); h.style.background = GRAD_COLS[i]; h.title = 'Потяните, чтобы сдвинуть цвет'; const n = el('span', 'gn'); h.appendChild(n); wrap.appendChild(h); hs.push(h); ns.push(n);
+    h.onpointerdown = e => {
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      const mv = ev => { const r = bar.getBoundingClientRect(); let f = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)); if (state.gradFlip) f = 1 - f;
+        const P = gStops().slice(), g = 0.03, lo = i === 0 ? 0 : P[i - 1] + g, hi = i === 2 ? 1 : P[i + 1] - g; P[i] = Math.round(Math.max(lo, Math.min(hi, f)) * 100) / 100; state.gradStops = P; change('gradStops'); controls.gradPal.upd(); };
+      const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    };
+  }
+  fl.onclick = () => { state.gradFlip = !state.gradFlip; change('gradFlip'); refreshAll(); };
+  rs.onclick = () => { state.gradStops = GRAD_DEF.slice(); change('gradStops'); refreshAll(); };
+  const cap = el('div', 'lbl'); cap.style.marginTop = '24px'; cap.append(el('span', '', 'низ рельефа'), el('span', '', 'верх рельефа'));
+  row.append(wrap, cap); gG.appendChild(row);
+  controls.gradPal = { upd: () => { const P = gStops(); fl.classList.toggle('act', !!state.gradFlip); rs.style.visibility = P.some((v, i) => v !== GRAD_DEF[i]) ? 'visible' : 'hidden'; bar.style.background = gradCss(state.gradFlip);
+    hs.forEach((h, i) => { h.style.left = (state.gradFlip ? 1 - P[i] : P[i]) * 100 + '%'; ns[i].textContent = Math.round(P[i] * 100); }); }, row, showIf: () => state.grad }; controls.gradPal.upd(); }
+slider(gG, 'gradShift', 'Сдвиг', -0.5, 0.5, 0.01, null, () => state.grad);
+const gF = section(PD, 'Ступени цвета', { fold: true });
+slider(gF, 'gradSteps', 'Ступеней цвета', 3, 64, 1);
+controls.gradFold = { upd: () => {}, row: gF.parentElement, showIf: () => state.grad };
 
 /* анимация и звук */
 let g6 = section(PM, 'Анимация');
@@ -873,7 +978,13 @@ function makeSVG() {
   const unit = F.u;
   const parts = [`<svg xmlns="http://www.w3.org/2000/svg" width="${F.w}${unit}" height="${F.h}${unit}" viewBox="0 0 ${F.w} ${F.h}">`];
   if (state.bgInSvg) parts.push(`<rect id="background" width="${F.w}" height="${F.h}" fill="${state.bg}"/>`);
-  for (let pass = 0; pass < 2; pass++) {
+  if (state.grad) {
+    gradGroups(pr).forEach((g, gi) => {
+      parts.push(`<g id="grad-${String(gi + 1).padStart(2, '0')}" fill="${g.c}">`);
+      for (const i of g.ids) parts.push(`<circle cx="${pr.xs[i].toFixed(d)}" cy="${pr.ys[i].toFixed(d)}" r="${pr.rs[i].toFixed(dr)}"/>`);
+      parts.push('</g>');
+    });
+  } else for (let pass = 0; pass < 2; pass++) {
     if (pass === 1 && !state.accentShare) break;
     parts.push(`<g id="${pass ? 'accent-dots' : 'dots'}" fill="${pass ? state.accent : state.fg}">`);
     for (let i = 0; i < pr.n; i++) if (pr.ac[i] === pass) parts.push(`<circle cx="${pr.xs[i].toFixed(d)}" cy="${pr.ys[i].toFixed(d)}" r="${pr.rs[i].toFixed(dr)}"/>`);
@@ -893,9 +1004,11 @@ async function dl(name, text, mime) {
 }
 function renderPNG() {
   const SW = state.pngW, SH = state.pngH, c = document.createElement('canvas'); c.width = SW; c.height = SH; const g = c.getContext('2d'); g.clearRect(0, 0, SW, SH);
-  const pr = project(SW, SH, 1); g.fillStyle = state.fg; g.beginPath();
+  const pr = project(SW, SH, 1);
+  if (state.grad) { for (const gp of gradGroups(pr)) { g.fillStyle = gp.c; g.beginPath(); for (const i of gp.ids) { const r = Math.max(0.3, pr.rs[i]); g.moveTo(pr.xs[i] + r, pr.ys[i]); g.arc(pr.xs[i], pr.ys[i], r, 0, TAU); } g.fill(); } }
+  else { g.fillStyle = state.fg; g.beginPath();
   for (let i = 0; i < pr.n; i++) { const r = Math.max(0.3, pr.rs[i]); g.moveTo(pr.xs[i] + r, pr.ys[i]); g.arc(pr.xs[i], pr.ys[i], r, 0, TAU); }
-  g.fill(); return new Promise(res => c.toBlob(res, 'image/png'));
+  g.fill(); } return new Promise(res => c.toBlob(res, 'image/png'));
 }
 async function savePNG() {
   setStatus('Готовлю PNG…'); await new Promise(r => setTimeout(r, 30));
@@ -936,12 +1049,12 @@ const typing = t => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && 
 window.addEventListener('keydown', e => { if (e.code === 'Space' && !typing(e.target)) { e.preventDefault(); if (!spaceDown) { spaceDown = true; stage.classList.add('pan'); } } });
 window.addEventListener('keyup', e => { if (e.code === 'Space') { spaceDown = false; stage.classList.remove('pan'); } });
 window.addEventListener('blur', () => { spaceDown = false; stage.classList.remove('pan'); });
-stage.addEventListener('pointerdown', e => { if (e.button === 1 || (e.button === 0 && spaceDown)) { drag = { pan: true, x: e.clientX, y: e.clientY, px: state.px, py: state.py }; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); interacting = true; return; } drag = { x: e.clientX, y: e.clientY, rx: state.rx, rz: state.rz, ry: state.ry, rv: state.rv, shift: e.shiftKey, alt: e.altKey }; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); interacting = true; });
+stage.addEventListener('pointerdown', e => { if (e.button === 1 || (e.button === 0 && spaceDown)) { drag = { pan: true, x: e.clientX, y: e.clientY, px: state.px, py: state.py }; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); interacting = true; return; } drag = { x: e.clientX, y: e.clientY, rx: state.rx, rz: state.rz, ry: state.ry, rv: state.rv, R0: rotMatrix(), shift: e.shiftKey, alt: e.altKey }; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); interacting = true; });
 stage.addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (drag.pan) { const F = curFormat(), k = Math.min((stage.clientWidth - 44) / F.w, (stage.clientHeight - 44) / F.h); state.px = drag.px + dx / k / F.h; state.py = drag.py + dy / k / F.h; dirtyDraw = true; kick(); return; }
-  if (drag.shift) { state.rz = drag.rz + dx * 0.4; } else { state.rv = drag.rv + dx * 0.4; state.rx = clamp(drag.rx + dy * 0.4, -180, 180); }
+  if (drag.shift) { state.rz = drag.rz + dx * 0.4; } else { const kk = 0.4 * Math.PI / 180; setFromMatrix(mm(rotX(dy * kk * (state.invRot ? -1 : 1)), mm(rotY(dx * kk), drag.R0))); }
   const norm = v => ((v + 180) % 360 + 360) % 360 - 180; state.rx = norm(state.rx); state.ry = norm(state.ry); state.rz = norm(state.rz); state.rv = norm(state.rv);
   ['rx', 'ry', 'rz', 'rv'].forEach(k => controls[k].upd()); dirtyDraw = true; kick();
 });
@@ -954,7 +1067,19 @@ window.addEventListener('resize', () => { dirtyDraw = true; kick(); });
 /* ---------- старт ---------- */
 try { const t = localStorage.getItem('mgeo-tab'); if (t && panes[t]) showPane(t); } catch (e) {}
 refreshAll(); dirtyBuild = true; kick();
-window.__mgeo = { state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
+/* отмена и повтор действий */
+hist.cur = histSnap();
+function histApply(str) { hist.busy = true; const play = state.play, t = state.t; Object.assign(state, JSON.parse(str)); state.play = play; state.t = t; save(); hist.busy = false; dirtyBuild = true; refreshAll(); if (typeof renderBm === 'function') renderBm(); kick(); histBtns(); setStatus(''); }
+function undo() { histCommit(); if (!hist.undo.length) return; hist.redo.push(hist.cur); hist.cur = hist.undo.pop(); histApply(hist.cur); }
+function redo() { histCommit(); if (!hist.redo.length) return; hist.undo.push(hist.cur); hist.cur = hist.redo.pop(); histApply(hist.cur); }
+window.histBtns = () => { $('#undoBtn').disabled = !hist.undo.length; $('#redoBtn').disabled = !hist.redo.length; };
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo; histBtns();
+window.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || typing(e.target)) return;
+  if (e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (e.code === 'KeyY') { e.preventDefault(); redo(); }
+});
+window.__mgeo = { rotMatrix, state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
 })();
 </script>
 </body>
