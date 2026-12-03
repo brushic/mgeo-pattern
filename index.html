@@ -182,13 +182,13 @@ const FORMATS = [
 const NOISES = [
   ['fbm', 'Симплекс fBm (мягкий рельеф)'], ['ridged', 'Ridged (хребты)'], ['billow', 'Billow (облака, бугры)'],
   ['terraced', 'Террасы (изолинии карты глубин)'], ['sine', 'Интерференция волн'],
-  ['radial', 'Радиальные кольца (сонар)'], ['flow', 'Течения (плавные полосы)'], ['dunes', 'Барханы (рябь)'], ['cells', 'Ячейки (купола)']
+  ['radial', 'Радиальные кольца (сонар)'], ['rings', 'Кольца (N повторов)'], ['spiral', 'Спираль (N витков)'], ['rays', 'Лучи (N лопастей)'], ['flow', 'Течения (плавные полосы)'], ['dunes', 'Барханы (рябь)'], ['cells', 'Ячейки (купола)']
 ];
 
 /* ---------- параметры ---------- */
 const BASE = {
   surface: 'wave', noise: 'sine', scale: 1.1, amp: 0.5, octaves: 2, lac: 2.0, gain: 0.5, warp: 0.4, steps: 9, seed: 7, num: '20', numSize: 0.58, numTrack: 0, numHeight: 0.6, numSlope: 1.1, numRound: 0.3, shipSize: 0.8, shipAngle: -8, shipHeight: 0.6, shipSlope: 0.4, shipBreak: 0, shipBend: 0,
-  N: 150, stretch: 1, gridRot: 0, field: 1.5, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
+  reps: 20, arms: 1, cx: 0, cy: 0, N: 150, stretch: 1, gridRot: 0, field: 1.5, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
   rx: -62, ry: 0, rz: -8, rv: 0, camRoll: 0, px: 0, py: 0, hide: false, pngW: 4000, pngH: 4000, keepSize: false, hideN: 0.08, hideReach: 0, hideCell: 3, hideTol: 0.03, proj: 'ortho', persp: 0.5, zoom: 0.665,
   bg: '#0F1021', fg: '#43D7FF', accent: '#FFFFFF', accentShare: 0, bgInSvg: true, format: 'fit', grad: false, invRot: true, invRotV: 1, twist: 0, twistAxis: 0, twistShift: 0, gradFlip: false, gradStops: [0.33, 0.67, 1], gradShift: 0, gradSteps: 24,
   speed: 0.35, influence: 1, smooth: 0.8, demoBpm: 54, rip: 0.6, ripSpeed: 0.9, ripWidth: 0.6, ripMode: 'center', flow: 0.5, t: 0, play: false
@@ -202,6 +202,9 @@ const PRESETS = {
   cells: { surface: 'cells', noise: 'cells', scale: 0.9, amp: 0.4, octaves: 1, gain: 0.5, warp: 0.2, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.6, thin: 0, rx: -52, ry: 0, rz: -10, persp: 0.4 },
   number: { surface: 'number', noise: 'fbm', scale: 0.8, amp: 0.06, octaves: 2, gain: 0.45, warp: 0.25, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0.6, thin: 0, edgeFade: 0.6, edgeWidth: 0.25, rx: -48, ry: 0, rz: -8, persp: 0.4 },
   ship: { surface: 'ship', noise: 'ridged', scale: 1.0, amp: 0.16, octaves: 4, gain: 0.5, warp: 0.35, zoom: 0.8, rv: -8, N: 250, stretch: 1, size: 0.9, shipSize: 0.8, shipHeight: 0.6, shipSlope: 0.1, shipBreak: 0, shipBend: 0, shipRoll: 0, sizeVar: 0.05, sizeNoise: 1.1, sizeDepth: 0.4, thin: 0, edgeFade: 0.6, edgeWidth: 0.25, rx: -44, ry: 0, rz: -28, persp: 0.4 },
+  rings: { surface: 'rings', noise: 'rings', amp: 0.3, warp: 0.2, reps: 20, cx: 0.35, cy: 0.3, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -40, ry: 0, rz: -10, persp: 0.5 },
+  spiral: { surface: 'spiral', noise: 'spiral', amp: 0.35, warp: 0.2, reps: 20, arms: 3, cx: 0.3, cy: 0.3, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -50, ry: 0, rz: -10, persp: 0.5 },
+  rays: { surface: 'rays', noise: 'rays', amp: 0.4, warp: 0.15, reps: 20, cx: 0, cy: 0, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -50, ry: 0, rz: -10, persp: 0.5 },
   storm: { surface: 'storm', noise: 'fbm', scale: 0.55, amp: 1.1, octaves: 3, warp: 0.6, N: 70, stretch: 5, size: 1.1, sizeNoise: 0.2, thin: 0, rx: -72, ry: 8, rz: -22, persp: 0.7 }
 };
 const TARGETS = [['amp', 'Амплитуда рельефа', 1.2], ['scale', 'Масштаб шума', 1.0], ['warp', 'Искажение (domain warp)', 1.2], ['octaves', 'Октавы (детализация)', 3], ['gain', 'Затухание октав', 0.4], ['lac', 'Лакунарность', 1.0], ['steps', 'Число ступеней', 8], ['thin', 'Разрежение точек', 0.6], ['size', 'Диаметр точек', 3], ['sizeNoise', 'Размер следует за шумом', 0.8], ['rv', 'Поворот вокруг вертикали', 40], ['rx', 'Наклон', 25], ['zoom', 'Масштаб кадра', 0.5], ['speed', 'Скорость времени', 2]];
@@ -252,7 +255,19 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 /* ---------- поле шума ---------- */
+const GEO = new Set(['rings', 'spiral', 'rays']);
+/* геометрические поля: строгие функции от расстояния и угла до центра (абстрактные образы, N повторов) */
+function geoField(noise, x, y, w, P) {
+  const FW = P.field * 1.6, dx = x - (P.cx || 0) * FW, dy = y - (P.cy || 0) * P.field, r = Math.hypot(dx, dy) / (2 * FW), th = Math.atan2(dy, dx), N = P.reps;
+  const wob = P.warp > 0 ? noise(x * 0.9 + 11.3, y * 0.9, w * 0.4) * P.warp * 0.35 : 0, sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+  let c;
+  if (P.noise === 'rings') c = Math.cos(TAU * (N * r - w * 0.5 + wob));
+  else if (P.noise === 'spiral') c = Math.cos(TAU * (N * r - w * 0.5 + wob) - Math.max(1, Math.round(P.arms || 1)) * th);
+  else c = Math.cos(N * th - w * 0.6 + TAU * wob) * sm(r / 0.11) * (1 - 0.45 * sm(r / 0.85));
+  const q = (c + 1) / 2; return q * q * 2 - 1;
+}
 function field(noise, x, y, w, P) {
+  if (GEO.has(P.noise)) return geoField(noise, x, y, w, P);
   let px = x * P.scale, py = y * P.scale;
   const pz = w;
   if (P.warp > 0) {
@@ -649,7 +664,7 @@ function syncT() { if (controls.t) controls.t.upd(); }
 const PS = pane('shape', 'Форма'), PD = pane('dots', 'Точки'), PC = pane('cam', 'Камера'), PM = pane('motion', 'Движение'), PE = pane('export', 'Экспорт');
 const g1 = section(PS, 'Тип графики');
 const seg = el('div', 'chips'), segB = {};
-[['wave', 'Волна'], ['depth', 'Карта глубин'], ['storm', 'Шторм'], ['sonar', 'Сонар'], ['flow', 'Течения'], ['dunes', 'Барханы'], ['cells', 'Ячейки'], ['number', 'Число'], ['ship', 'Титаник']].forEach(([id, t]) => {
+[['wave', 'Волна'], ['depth', 'Карта глубин'], ['storm', 'Шторм'], ['sonar', 'Сонар'], ['flow', 'Течения'], ['dunes', 'Барханы'], ['cells', 'Ячейки'], ['rings', 'Кольца'], ['spiral', 'Спираль'], ['rays', 'Лучи'], ['number', 'Число'], ['ship', 'Титаник']].forEach(([id, t]) => {
   const b = el('button', '', t); b.onclick = () => { Object.assign(state, { edgeFade: 0.6, edgeWidth: 0.25 }, PRESETS[id]); change('surface'); dirtyBuild = true; refreshAll(); };
   seg.appendChild(b); segB[id] = b;
 });
@@ -688,7 +703,12 @@ const gT = section(PS, 'Параметры объекта');
 /* шум */
 const g2 = section(PS, 'Рельеф');
 selectBox(g2, 'noise', 'Тип шума', NOISES);
-slider(g2, 'scale', 'Масштаб', 0.2, 4, 0.01);
+slider(g2, 'scale', 'Масштаб', 0.2, 4, 0.01, null, () => !GEO.has(state.noise));
+{ const geo = () => GEO.has(state.noise);
+  slider(g2, 'reps', 'Число повторов (колец, витков, лопастей)', 2, 60, 1, null, geo);
+  slider(g2, 'arms', 'Число рукавов спирали', 1, 8, 1, null, () => state.noise === 'spiral');
+  slider(g2, 'cx', 'Центр по горизонтали', -1.5, 1.5, 0.01, null, geo);
+  slider(g2, 'cy', 'Центр по вертикали', -1.5, 1.5, 0.01, null, geo); }
 slider(g2, 'amp', 'Высота рельефа', 0, 2, 0.01);
 slider(g2, 'warp', 'Искажение', 0, 2, 0.01);
 slider(g2, 'steps', 'Число ступеней', 2, 24, 1, null, () => state.noise === 'terraced');
@@ -1079,7 +1099,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if (e.code === 'KeyY') { e.preventDefault(); redo(); }
 });
-window.__mgeo = { rotMatrix, state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
+window.__mgeo = { renderPNG, rotMatrix, state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
 })();
 </script>
 </body>
