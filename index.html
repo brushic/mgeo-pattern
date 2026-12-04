@@ -151,6 +151,7 @@ audio{width:100%;margin:8px 0 12px;height:34px;display:none}
 <h4>Отмена действий</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет последнее изменение, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> или <kbd>Ctrl</kbd>+<kbd>Y</kbd> возвращает его. Работает на любой раскладке. То же делают две стрелки вверху панели. История хранит последние 100 шагов, ползунок и поворот мышью считаются одним шагом.</p>
 <h4>Экспорт для печати</h4><ul>
 <li><b>Скачать SVG</b> — вектор, каждая точка отдельный круг. Размер кадра задаётся форматом на вкладке «Экспорт». «Фон внутри SVG» выключите, если фон не нужен.</li>
+<li><b>Скачать PDF (CMYK)</b> — вектор, каждая точка отдельный круг, палитра приложения остаётся в RGB, при экспорте цвета пересчитываются в CMYK (Deep Blue, Ocean Blue и белый — по значениям брендбука, остальные из RGB без ICC-профиля). Открывается в Illustrator и InDesign без потери вектора.</li>
 <li><b>Скачать PNG</b> — прозрачный фон, размер задаётся шириной и высотой в пикселях. <b>Копировать</b> кладёт результат в буфер обмена.</li>
 <li>Если браузер не даёт скачать файл, используйте «Копировать SVG» и вставьте текст в пустой файл с расширением .svg.</li></ul>
 <h4>Сохранить и повторить</h4><p>На вкладке «Экспорт» можно скачать параметры сцены в .json и позже загрузить их обратно, чтобы получить тот же рисунок. Настройки также запоминаются в браузере.</p>
@@ -182,13 +183,13 @@ const FORMATS = [
 const NOISES = [
   ['fbm', 'Симплекс fBm (мягкий рельеф)'], ['ridged', 'Ridged (хребты)'], ['billow', 'Billow (облака, бугры)'],
   ['terraced', 'Террасы (изолинии карты глубин)'], ['sine', 'Интерференция волн'],
-  ['radial', 'Радиальные кольца (сонар)'], ['rings', 'Кольца (N повторов)'], ['spiral', 'Спираль (N витков)'], ['rays', 'Лучи (N лопастей)'], ['flow', 'Течения (плавные полосы)'], ['dunes', 'Барханы (рябь)'], ['cells', 'Ячейки (купола)']
+  ['radial', 'Радиальные кольца (сонар)'], ['flow', 'Течения (плавные полосы)'], ['dunes', 'Барханы (рябь)'], ['cells', 'Ячейки (купола)']
 ];
 
 /* ---------- параметры ---------- */
 const BASE = {
-  surface: 'wave', noise: 'sine', scale: 1.1, amp: 0.5, octaves: 2, lac: 2.0, gain: 0.5, warp: 0.4, steps: 9, seed: 7, num: '20', numSize: 0.58, numTrack: 0, numHeight: 0.6, numSlope: 1.1, numRound: 0.3, shipSize: 0.8, shipAngle: -8, shipHeight: 0.6, shipSlope: 0.4, shipBreak: 0, shipBend: 0,
-  reps: 20, arms: 1, cx: 0, cy: 0, N: 150, stretch: 1, gridRot: 0, field: 1.5, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
+  surface: 'wave', noise: 'sine', scale: 1.1, amp: 0.5, octaves: 2, lac: 2.0, gain: 0.5, warp: 0.4, steps: 9, seed: 7, shipSize: 0.8, shipAngle: -8, shipHeight: 0.6, shipSlope: 0.4, shipBreak: 0, shipBend: 0,
+  ox: 0, oy: 0, radMode: 'phyllo', rad: 1.5, radSpread: 1, polN: 24, rEdge: -0.6, rType: 'rays', rN: 20, rTw: 3, rShift: 0.35, rAmp: 0, rWob: 0.2, rCurve: 1, rFlip: false, cMask: 0.18, cSoft: 0.6, N: 150, stretch: 1, gridRot: 0, field: 1.5, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0, edgeFade: 0.6, edgeWidth: 0.25, thin: 0,
   rx: -62, ry: 0, rz: -8, rv: 0, camRoll: 0, px: 0, py: 0, hide: false, pngW: 4000, pngH: 4000, keepSize: false, hideN: 0.08, hideReach: 0, hideCell: 3, hideTol: 0.03, proj: 'ortho', persp: 0.5, zoom: 0.665,
   bg: '#0F1021', fg: '#43D7FF', accent: '#FFFFFF', accentShare: 0, bgInSvg: true, format: 'fit', grad: false, invRot: true, invRotV: 1, twist: 0, twistAxis: 0, twistShift: 0, gradFlip: false, gradStops: [0.33, 0.67, 1], gradShift: 0, gradSteps: 24,
   speed: 0.35, influence: 1, smooth: 0.8, demoBpm: 54, rip: 0.6, ripSpeed: 0.9, ripWidth: 0.6, ripMode: 'center', flow: 0.5, t: 0, play: false
@@ -200,11 +201,8 @@ const PRESETS = {
   flow: { surface: 'flow', noise: 'flow', scale: 0.55, amp: 0.4, octaves: 1, gain: 0.5, warp: 0.5, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.6, thin: 0, rx: -45, ry: 0, rz: -12, persp: 0.4 },
   dunes: { surface: 'dunes', noise: 'dunes', scale: 0.5, amp: 0.3, octaves: 2, gain: 0.3, warp: 0.35, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -55, ry: 0, rz: -15, persp: 0.4 },
   cells: { surface: 'cells', noise: 'cells', scale: 0.9, amp: 0.4, octaves: 1, gain: 0.5, warp: 0.2, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.6, thin: 0, rx: -52, ry: 0, rz: -10, persp: 0.4 },
-  number: { surface: 'number', noise: 'fbm', scale: 0.8, amp: 0.06, octaves: 2, gain: 0.45, warp: 0.25, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0.6, thin: 0, edgeFade: 0.6, edgeWidth: 0.25, rx: -48, ry: 0, rz: -8, persp: 0.4 },
   ship: { surface: 'ship', noise: 'ridged', scale: 1.0, amp: 0.16, octaves: 4, gain: 0.5, warp: 0.35, zoom: 0.8, rv: -8, N: 250, stretch: 1, size: 0.9, shipSize: 0.8, shipHeight: 0.6, shipSlope: 0.1, shipBreak: 0, shipBend: 0, shipRoll: 0, sizeVar: 0.05, sizeNoise: 1.1, sizeDepth: 0.4, thin: 0, edgeFade: 0.6, edgeWidth: 0.25, rx: -44, ry: 0, rz: -28, persp: 0.4 },
-  rings: { surface: 'rings', noise: 'rings', amp: 0.3, warp: 0.2, reps: 20, cx: 0.35, cy: 0.3, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -40, ry: 0, rz: -10, persp: 0.5 },
-  spiral: { surface: 'spiral', noise: 'spiral', amp: 0.35, warp: 0.2, reps: 20, arms: 3, cx: 0.3, cy: 0.3, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -50, ry: 0, rz: -10, persp: 0.5 },
-  rays: { surface: 'rays', noise: 'rays', amp: 0.4, warp: 0.15, reps: 20, cx: 0, cy: 0, N: 150, stretch: 1, size: 2, sizeVar: 0.05, sizeNoise: 0.5, thin: 0, rx: -50, ry: 0, rz: -10, persp: 0.5 },
+  radial: { surface: 'radial', noise: 'fbm', amp: 0, radMode: 'phyllo', rad: 2.07, radSpread: 0.97, polN: 24, rEdge: -0.66, rType: 'saw', rN: 6, rTw: 3, rShift: 0, rAmp: 0, rWob: 0, rCurve: 1.29, rFlip: false, cMask: 0, cSoft: 0.5, ox: 0, oy: 0, N: 150, stretch: 1, size: 2.2, sizeVar: 0.05, sizeNoise: 0.5, sizeDepth: 0, thin: 0, edgeFade: 0, rx: 0, ry: 0, rz: 0, rv: 0, camRoll: 0, px: 0, py: 0, zoom: 0.9, grad: false },
   storm: { surface: 'storm', noise: 'fbm', scale: 0.55, amp: 1.1, octaves: 3, warp: 0.6, N: 70, stretch: 5, size: 1.1, sizeNoise: 0.2, thin: 0, rx: -72, ry: 8, rz: -22, persp: 0.7 }
 };
 const TARGETS = [['amp', 'Амплитуда рельефа', 1.2], ['scale', 'Масштаб шума', 1.0], ['warp', 'Искажение (domain warp)', 1.2], ['octaves', 'Октавы (детализация)', 3], ['gain', 'Затухание октав', 0.4], ['lac', 'Лакунарность', 1.0], ['steps', 'Число ступеней', 8], ['thin', 'Разрежение точек', 0.6], ['size', 'Диаметр точек', 3], ['sizeNoise', 'Размер следует за шумом', 0.8], ['rv', 'Поворот вокруг вертикали', 40], ['rx', 'Наклон', 25], ['zoom', 'Масштаб кадра', 0.5], ['speed', 'Скорость времени', 2]];
@@ -215,6 +213,7 @@ const cloneMap = () => JSON.parse(JSON.stringify(DEFMAP));
 const state = Object.assign({}, BASE); state.map = cloneMap();
 const DRAW_ONLY = new Set(['keepSize', 'rx', 'ry', 'rz', 'rv', 'px', 'py', 'hideN', 'hideReach', 'hideCell', 'hideTol', 'proj', 'persp', 'zoom', 'size', 'sizeVar', 'sizeNoise', 'sizeDepth', 'edgeFade', 'edgeWidth', 'bg', 'fg', 'accent', 'accentShare', 'bgInSvg', 'format', 'grad', 'gradFlip', 'gradStops', 'twist', 'twistAxis', 'invRot', 'camRoll', 'twistShift', 'gradShift', 'gradSteps']);
 try { const s = JSON.parse(localStorage.getItem('mgeo-gen-v44') || 'null'); if (s) { Object.assign(state, s); state.play = false; state.accentShare = 0; if (!s.invRotV) { state.invRot = true; state.invRotV = 1; } if (s.gradShift === -0.25) state.gradShift = 0; if (JSON.stringify(s.gradStops) === '[0,0.75,1]') state.gradStops = [0.33, 0.67, 1]; } } catch (e) {}
+if (!PRESETS[state.surface]) Object.assign(state, PRESETS.wave);
 if (!Array.isArray(state.map)) state.map = cloneMap();
 
 /* ---------- 3D simplex noise ---------- */
@@ -255,19 +254,8 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 /* ---------- поле шума ---------- */
-const GEO = new Set(['rings', 'spiral', 'rays']);
-/* геометрические поля: строгие функции от расстояния и угла до центра (абстрактные образы, N повторов) */
-function geoField(noise, x, y, w, P) {
-  const FW = P.field * 1.6, dx = x - (P.cx || 0) * FW, dy = y - (P.cy || 0) * P.field, r = Math.hypot(dx, dy) / (2 * FW), th = Math.atan2(dy, dx), N = P.reps;
-  const wob = P.warp > 0 ? noise(x * 0.9 + 11.3, y * 0.9, w * 0.4) * P.warp * 0.35 : 0, sm = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-  let c;
-  if (P.noise === 'rings') c = Math.cos(TAU * (N * r - w * 0.5 + wob));
-  else if (P.noise === 'spiral') c = Math.cos(TAU * (N * r - w * 0.5 + wob) - Math.max(1, Math.round(P.arms || 1)) * th);
-  else c = Math.cos(N * th - w * 0.6 + TAU * wob) * sm(r / 0.11) * (1 - 0.45 * sm(r / 0.85));
-  const q = (c + 1) / 2; return q * q * 2 - 1;
-}
+const NEWS = new Set(['radial']);
 function field(noise, x, y, w, P) {
-  if (GEO.has(P.noise)) return geoField(noise, x, y, w, P);
   let px = x * P.scale, py = y * P.scale;
   const pz = w;
   if (P.warp > 0) {
@@ -310,38 +298,7 @@ function field(noise, x, y, w, P) {
   return v;
 }
 
-/* ---------- контуры цифр Inter Black (для типа «Число») ---------- */
-const INTER = {"upm":2048,"g":{"0":{"a":1456,"d":"M728 20C1143 20 1386 -263 1386 -744C1386 -1225 1142 -1510 728 -1510C314 -1510 70 -1226 70 -744C70 -263 314 20 728 20ZM728 -308C573 -308 490 -461 490 -744C490 -1027 575 -1184 728 -1184C882 -1184 966 -1028 966 -744C966 -461 882 -308 728 -308Z"},"1":{"a":926,"d":"M830 -1490H424L90 -1266V-922L416 -1142H426V0H830Z"},"2":{"a":1324,"d":"M98 0H1242V-322H660V-332L800 -448C1141 -730 1226 -878 1226 -1050C1226 -1328 999 -1510 642 -1510C295 -1510 70 -1317 70 -1004H454C454 -1129 529 -1198 642 -1198C753 -1198 832 -1129 832 -1016C832 -910 764 -841 654 -750L98 -290Z"},"3":{"a":1370,"d":"M680 20C1045 20 1300 -165 1300 -428C1300 -610 1180 -739 940 -766V-776C1117 -796 1246 -910 1246 -1076C1246 -1327 1014 -1510 684 -1510C346 -1510 104 -1317 104 -1044H492C492 -1135 572 -1198 684 -1198C785 -1198 856 -1137 856 -1050C856 -960 772 -896 652 -896H500V-616H652C783 -616 872 -553 872 -462C872 -370 796 -306 684 -306C567 -306 482 -367 482 -454H76C76 -176 328 20 680 20Z"},"4":{"a":1438,"d":"M84 -232H808V0H1196V-232H1368V-546H1196V-1490H684L84 -546ZM818 -546H482V-558L806 -1070H818Z"},"5":{"a":1364,"d":"M696 20C1058 20 1294 -200 1294 -512C1294 -795 1097 -994 832 -994C681 -994 559 -928 512 -838H504L532 -1166H1202V-1490H200L142 -670L498 -600C532 -672 609 -716 696 -716C819 -716 904 -631 904 -500C904 -370 819 -286 696 -286C588 -286 498 -351 498 -454H104C107 -176 352 20 696 20Z"},"6":{"a":1382,"d":"M716 20C1067 20 1312 -191 1312 -512C1312 -785 1131 -984 860 -984C691 -984 537 -902 480 -766H472C472 -1006 548 -1166 718 -1166C803 -1166 878 -1129 896 -1044H1294C1269 -1299 1047 -1510 718 -1510C328 -1510 70 -1210 70 -728C70 -186 368 20 716 20ZM712 -286C595 -286 506 -375 506 -498C506 -620 595 -710 712 -710C833 -710 920 -620 920 -498C920 -375 833 -286 712 -286Z"},"7":{"a":1218,"d":"M158 0H574L1162 -1166V-1490H56V-1166H742V-1158Z"},"8":{"a":1390,"d":"M694 20C1056 20 1320 -163 1320 -404C1320 -588 1165 -736 974 -766V-776C1141 -806 1266 -939 1266 -1106C1266 -1338 1024 -1510 694 -1510C366 -1510 124 -1339 124 -1106C124 -940 246 -806 416 -776V-766C221 -736 70 -588 70 -404C70 -163 334 20 694 20ZM694 -258C581 -258 498 -336 498 -440C498 -543 581 -616 694 -616C809 -616 892 -542 892 -440C892 -335 809 -258 694 -258ZM694 -896C594 -896 520 -966 520 -1058C520 -1152 594 -1218 694 -1218C796 -1218 870 -1151 870 -1058C870 -965 796 -896 694 -896Z"},"9":{"a":1382,"d":"M664 24C1054 24 1312 -280 1312 -762C1312 -1304 1014 -1514 666 -1514C315 -1514 70 -1299 70 -978C70 -705 251 -506 522 -506C691 -506 845 -588 902 -724H910C910 -484 834 -320 664 -320C579 -320 504 -361 486 -446H88C113 -191 335 24 664 24ZM670 -780C550 -780 462 -869 462 -992C462 -1114 551 -1204 670 -1204C789 -1204 876 -1114 876 -992C876 -870 789 -780 670 -780Z"}}};
-const MW = 960, MH = 600; let maskKey = '', maskD = null, slopePx = 1;
-function edt1d(f, d, n, v, z) {
-  let k = 0; v[0] = 0; z[0] = -1e20; z[1] = 1e20;
-  for (let q = 1; q < n; q++) {
-    let sx = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
-    while (sx <= z[k]) { k--; sx = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
-    k++; v[k] = q; z[k] = sx; z[k + 1] = 1e20;
-  }
-  k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
-}
-function ensureMask() {
-  const key = state.num + '|' + state.numSize + '|' + state.numTrack; slopePx = Math.max(0.5, state.numSlope * 0.1 * state.numSize * MH); if (key === maskKey && maskD) return; maskKey = key;
-  const c = document.createElement('canvas'); c.width = MW; c.height = MH; const g = c.getContext('2d', { willReadFrequently: true });
-  const txt = String(state.num || '').replace(/[^0-9]/g, '').slice(0, 6), U = INTER.upm, H = 1510, tr = state.numTrack * U;
-  let tw = 0; for (let i = 0; i < txt.length; i++) tw += INTER.g[txt[i]].a + (i ? tr : 0);
-  const k = state.numSize * MH / H; let x = (MW - tw * k) / 2; const base = MH / 2 + H * k / 2;
-  g.fillStyle = '#000';
-  for (let i = 0; i < txt.length; i++) { const gl = INTER.g[txt[i]]; g.save(); g.translate(x, base); g.scale(k, k); g.fill(new Path2D(gl.d)); g.restore(); x += (gl.a + tr) * k; }
-  const dat = g.getImageData(0, 0, MW, MH).data, N = MW * MH, f = new Float32Array(N);
-  for (let i = 0; i < N; i++) f[i] = dat[i * 4 + 3] > 127 ? 1e10 : 0;
-  const M = Math.max(MW, MH), col = new Float32Array(M), out = new Float32Array(M), v = new Int32Array(M), z = new Float32Array(M + 1);
-  for (let xx = 0; xx < MW; xx++) { for (let yy = 0; yy < MH; yy++) col[yy] = f[yy * MW + xx]; edt1d(col, out, MH, v, z); for (let yy = 0; yy < MH; yy++) f[yy * MW + xx] = out[yy]; }
-  for (let yy = 0; yy < MH; yy++) { for (let xx = 0; xx < MW; xx++) col[xx] = f[yy * MW + xx]; edt1d(col, out, MW, v, z); for (let xx = 0; xx < MW; xx++) f[yy * MW + xx] = out[xx]; }
-  maskD = f; for (let i = 0; i < N; i++) maskD[i] = Math.sqrt(maskD[i]);
-}
-/* профиль выдавливания: 0 вне цифры, на склоне линейно растёт до 1 на вершине */
-function numProfile(u, v) {
-  const d = maskD[Math.round((0.5 - v * 0.5) * (MH - 1)) * MW + Math.round((u * 0.5 + 0.5) * (MW - 1))] - 0.5;
-  if (d <= 0) return 0; const t = Math.min(1, d / slopePx); return t + (t * t * (3 - 2 * t) - t) * state.numRound;
-}
+const MW = 960, MH = 600;
 
 /* ---------- силуэт затонувшего корабля ---------- */
 let shipKey = '', shipG = null, shipDamp = null;
@@ -403,7 +360,7 @@ function shipDampAt(u, v) { return shipDamp[Math.round((0.5 - v * 0.5) * (MH - 1
 function shipProfile(u, v) { return shipG[Math.round((0.5 - v * 0.5) * (MH - 1)) * MW + Math.round((u * 0.5 + 0.5) * (MW - 1))] * state.shipHeight * 1.8; }
 
 /* ---------- геометрия сцены ---------- */
-let cap = 0, X, Y, Z, V, R1, ED, NX, NY, NZ, GI, GX, GY, GZ, gcap = 0, gnx = 0, gny = 0, count = 0;
+let cap = 0, SM, GT, X, Y, Z, V, R1, ED, NX, NY, NZ, GI, GX, GY, GZ, gcap = 0, gnx = 0, gny = 0, count = 0;
 const audio = { on: false, demo: false, bands: { low: 0, mid: 0, high: 0, vol: 0 }, peak: { low: 0.05, mid: 0.05, high: 0.05, vol: 0.05 }, off: {}, ripples: [], tAcc: 0, avgLow: 0, lastBeat: 0 };
 const CL = { size: [0.3, 12], sizeNoise: [0, 1.6], zoom: [0.3, 3], speed: [0, 4] };
 const E = k => { let v = state[k]; if (audio.on && audio.off[k]) { v += audio.off[k]; if (CL[k]) v = clamp(v, CL[k][0], CL[k][1]); } return v; };
@@ -421,15 +378,15 @@ function hash2(i, j, s) { let h = Math.imul(i, 374761393) + Math.imul(j, 6682652
 function build() {
   const P = Object.assign({}, state);
   if (audio.on) applyOff(P);
-  const noise = getNoise(P.seed); const isNum = P.surface === 'number', isShip = P.surface === 'ship'; if (isNum) ensureMask(); if (isShip) ensureShip();
+  const noise = getNoise(P.seed); const isShip = P.surface === 'ship', isNew = NEWS.has(P.surface); if (isShip) ensureShip();
   const ny = Math.max(8, P.N | 0), nx = Math.min(Math.round(ny * 1.6 * P.stretch), Math.floor(300000 / ny));
   /* поворот матрицы точек в плоскости листа: решётка вращается вокруг центра, лист (прямоугольник) остаётся на месте */
-  const gr = (P.gridRot || 0) * Math.PI / 180, gc = Math.cos(gr), gs = Math.sin(gr), FW = P.field * 1.6, FH = P.field;
+  const gr = (isNew ? 0 : (P.gridRot || 0)) * Math.PI / 180, gc = Math.cos(gr), gs = Math.sin(gr), FW = P.field * 1.6, FH = P.field;
   const UL = Math.abs(gc) + Math.abs(gs) * FH / FW, VL = Math.abs(gs) * FW / FH + Math.abs(gc);
   const iLo = gr ? Math.floor((1 - UL) / 2 * (nx - 1)) : 0, iHi = gr ? Math.ceil((1 + UL) / 2 * (nx - 1)) : nx - 1;
   const jLo = gr ? Math.floor((1 - VL) / 2 * (ny - 1)) : 0, jHi = gr ? Math.ceil((1 + VL) / 2 * (ny - 1)) : ny - 1;
   const gw = iHi - iLo + 1, total = gw * (jHi - jLo + 1);
-  if (total > cap) { cap = total; X = new Float32Array(cap); Y = new Float32Array(cap); Z = new Float32Array(cap); V = new Float32Array(cap); R1 = new Float32Array(cap); ED = new Float32Array(cap); NX = new Float32Array(cap); NY = new Float32Array(cap); NZ = new Float32Array(cap); GI = new Int32Array(cap); }
+  if (total > cap) { cap = total; X = new Float32Array(cap); Y = new Float32Array(cap); Z = new Float32Array(cap); V = new Float32Array(cap); R1 = new Float32Array(cap); ED = new Float32Array(cap); SM = new Float32Array(cap); GT = new Float32Array(cap); NX = new Float32Array(cap); NY = new Float32Array(cap); NZ = new Float32Array(cap); GI = new Int32Array(cap); }
   if (total > gcap) { gcap = total; GX = new Float32Array(gcap); GY = new Float32Array(gcap); GZ = new Float32Array(gcap); }
   GX.fill(NaN, 0, total); gnx = gw; gny = jHi - jLo + 1;
   const tt = P.t + (audio.on ? audio.tAcc : 0), tz = tt * 0.35, now = performance.now() / 1000;
@@ -442,11 +399,39 @@ function build() {
       const x = gc * xl - gs * yl, y = gs * xl + gc * yl, u = x / FW, v = y / FH;
       if (gr && (u > 1 + 1e-6 || u < -1 - 1e-6 || v > 1 + 1e-6 || v < -1 - 1e-6)) continue;
       const h = hash2(i, j, P.seed), r1 = (h & 0xffff) / 65535, r2 = ((h >>> 16) & 0xffff) / 65535;
+      if (isNew) {   /* «Радиальное»: плоское поле, где работают положение, размер и цвет точек */
+        let px = x, py = y, smul = 1, gt = -1, zv = 0, vv = 0;
+        if (P.surface === 'radial') {   /* радиальное распределение: точки не на прямоугольной сетке, а расходятся от центра */
+          const n = j * nx + i, T = nx * ny, R = P.rad, g = Math.max(0.3, P.radSpread); let rho, th;
+          if (P.radMode === 'rings') {
+            let k = Math.floor(Math.sqrt(n / Math.PI)) + 1; while (Math.round(Math.PI * k * k) <= n) k++; while (k > 1 && Math.round(Math.PI * (k - 1) * (k - 1)) > n) k--;
+            const s0 = Math.round(Math.PI * (k - 1) * (k - 1)), cnt = Math.max(1, Math.round(Math.PI * k * k) - s0), Kt = Math.sqrt(T / Math.PI);
+            rho = (k - 0.5) / Kt; th = TAU * (n - s0 + 0.5 * (k % 2)) / cnt + k * 0.37;
+          } else if (P.radMode === 'polar') {
+            const K = Math.max(3, Math.round(P.polN)), rows = Math.ceil(T / K), k = Math.floor(n / K), t = n - k * K;
+            rho = (k + 0.5) / rows; th = TAU * t / K;
+          } else { rho = Math.sqrt((n + 0.5) / T); th = n * 2.399963229728653; }
+          const rg = Math.pow(Math.min(rho, 1.3), g), ct = Math.cos(th), st = Math.sin(th), Kn = P.rN;
+          const wob = P.rWob > 0 ? noise(ct * 1.3 + rg * 1.7 + 11.3, st * 1.3 + rg * 1.7, tz * 0.4) * P.rWob * 0.6 : 0;
+          let mm_ = 0;
+          if (P.rType === 'rays') mm_ = Math.cos(Kn * th + TAU * wob);
+          else if (P.rType === 'waves') mm_ = Math.cos(TAU * (Kn * rg - tz * 0.5 + wob));
+          else if (P.rType === 'saw') { const f = Kn * rg - tz * 0.5 + wob, fr = f - Math.floor(f), q = Math.pow(fr, P.rCurve); mm_ = P.rFlip ? 1 - 2 * q : 2 * q - 1; }
+          else if (P.rType === 'swirl') mm_ = Math.cos(Kn * th - TAU * P.rTw * rg + TAU * wob);
+          else if (P.rType === 'organic') mm_ = noise(ct * rg * R * 1.6 + 3.1, st * rg * R * 1.6, tz * 0.5);
+          const rr = rg * R * (1 + P.rShift * 0.18 * mm_), th2 = P.rType === 'swirl' ? th + P.rShift * 0.35 * mm_ : th, ct2 = Math.cos(th2), st2 = Math.sin(th2);
+          px = (P.ox || 0) + ct2 * rr; py = (P.oy || 0) + st2 * rr; zv = P.rAmp * 0.5 * mm_; vv = mm_;
+          const c1 = P.cMask, c0 = c1 * (1 - P.cSoft), fm = c1 > 0 ? smooth((rg - c0) / Math.max(1e-4, c1 - c0)) : 1;
+          smul = Math.exp(P.rEdge * (rg - 0.35) * 2.2) * fm; gt = Math.max(0, Math.min(1, P.rType === 'saw' ? 0.3 * rg + 0.7 * (0.5 + 0.5 * mm_) : rg * 0.92 + 0.08 * mm_));
+        }
+        X[m] = px; Y[m] = py; Z[m] = zv; V[m] = vv; R1[m] = r1; ED[m] = 1; SM[m] = smul; GT[m] = gt;
+        const gi = (j - jLo) * gw + (i - iLo); GI[m] = gi; GX[gi] = px; GY[gi] = py; GZ[gi] = zv; m++; continue;
+      }
       if (P.thin > 0) {
         const d = noise(x * 1.7 + 31, y * 1.7 + 17, tz * 0.4) * 0.5 + 0.5;
         if (r2 > 1 - P.thin * (1 - smooth(d * 1.4))) continue;
       }
-      const val = field(noise, x, y, tz, P), prof = isNum ? numProfile(u, v) : 0, sp = isShip ? shipProfile(u, v) : 0;
+      const val = field(noise, x, y, tz, P), sp = isShip ? shipProfile(u, v) : 0;
       let px = x, py = y, pz;
       if (P.surface === 'storm') {
         const a = P.amp * 0.3;
@@ -454,7 +439,7 @@ function build() {
         py += a * field(noise, x + 5.7, y + 23.9, tz, P);
         pz = a * 1.2 * val;
       } else {
-        pz = P.amp * val * (isShip ? shipDampAt(u, v) : 1) + (isNum ? P.numHeight * prof : 0) + sp;
+        pz = P.amp * val * (isShip ? shipDampAt(u, v) : 1) + sp;
         if (P.surface === 'wave') pz += 0.35 * P.amp * Math.sin(u * 2.2 + tt * 1.1 + v * 0.8);
       }
       for (let q = 0; q < rp.length; q++) { const R = rp[q], age = now - R.t0, dd = (P.ripMode === 'left' ? x - R.x0 : Math.hypot(x - R.x0, y - R.y0)) - P.ripSpeed * age, w = P.ripWidth; if (dd < -4 * w || dd > 4 * w) continue; const fi = age < 0.5 ? smooth(age / 0.5) : 1; pz += R.a * fi * Math.exp(-(dd / w) * (dd / w)) * Math.cos(dd / w * 2.0) * Math.exp(-age * 0.45); }
@@ -464,7 +449,7 @@ function build() {
         const d2 = d * cp - sp * sn, z2 = d * sn + sp * cp;
         px += (d2 - d) * nx * w; py += (d2 - d) * ny * w; pz = base + sp * (1 - w) + z2 * w - d * 0 ;
       }
-      X[m] = px; Y[m] = py; Z[m] = pz; V[m] = val + prof * 0.6 + sp * 1.2; R1[m] = r1; ED[m] = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); const gi = (j - jLo) * gw + (i - iLo); GI[m] = gi; GX[gi] = px; GY[gi] = py; GZ[gi] = pz; m++;
+      X[m] = px; Y[m] = py; Z[m] = pz; V[m] = val + sp * 1.2; R1[m] = r1; ED[m] = Math.min(1 - Math.abs(u), 1 - Math.abs(v)); const gi = (j - jLo) * gw + (i - iLo); SM[m] = 1; GT[m] = -1; GI[m] = gi; GX[gi] = px; GY[gi] = py; GZ[gi] = pz; m++;
     }
   }
   count = m;
@@ -511,7 +496,7 @@ function project(W, H, stride = 1) {
   const R = rotMatrix(), half = H / 2 * E('zoom'), cx = W / 2 + state.px * H, cy = H / 2 + state.py * H;
   const rBase = E('size') / 2000 * H * (state.keepSize ? 1 : E('zoom')), sv = state.sizeVar, sn = E('sizeNoise'), sd = state.sizeDepth, pers = 0;
   const ef = state.edgeFade, ew = Math.max(0.02, state.edgeWidth);
-  const xs = new Float32Array(Math.ceil(count / stride)), ys = new Float32Array(xs.length), rs = new Float32Array(xs.length), ac = new Uint8Array(xs.length), cl = new Uint8Array(xs.length), zs = state.hide ? new Float32Array(xs.length) : null;
+  const xs = new Float32Array(Math.ceil(count / stride)), ys = new Float32Array(xs.length), rs = new Float32Array(xs.length), ac = new Uint8Array(xs.length), cl = new Uint8Array(xs.length), zs = (state.hide && !NEWS.has(state.surface)) ? new Float32Array(xs.length) : null;
   const gr = state.grad, gN = Math.max(2, Math.round(state.gradSteps)), gSpan = gz1 - gz0;
   const tsh = state.twistShift * state.field * 1.6, hasTw = Math.abs(state.twist) > 0.01, tax = state.twistAxis * Math.PI / 180, tca = Math.cos(tax), tsa = Math.sin(tax), tk = state.twist * Math.PI / 180 / (2 * state.field * 1.6);
   let n = 0;
@@ -522,11 +507,12 @@ function project(W, H, stride = 1) {
     const s = 1 / Math.max(0.25, 1 - pers * zr * 0.45);
     const sx = cx + xr * s * half, sy = cy - yr * s * half;
     let r = rBase * s * (1 + sv * (R1[p] * 2 - 1)) * Math.max(0.15, 1 + sn * V[p]) * Math.max(0.15, 1 + sd * zr * 0.6);
+    r *= SM[p];
     if (ef > 0) r *= 1 - ef * (1 - smooth(ED[p] / ew));
     if (r < rBase * 0.03) continue;
     if (sx < -r || sx > W + r || sy < -r || sy > H + r) continue;
     if (zs) zs[n] = zr; xs[n] = sx; ys[n] = sy; rs[n] = r; ac[n] = 0;
-    if (gr) { let t = Math.max(0, Math.min(1, (zh - gz0) / gSpan + state.gradShift)); if (state.gradFlip) t = 1 - t; cl[n] = Math.round(t * (gN - 1)); }
+    if (gr) { let t = Math.max(0, Math.min(1, (GT[p] >= 0 ? GT[p] : (zh - gz0) / gSpan) + state.gradShift)); if (state.gradFlip) t = 1 - t; cl[n] = Math.round(t * (gN - 1)); }
     n++;
   }
   if (zs && n) {   /* настоящая маскировка: поверхность из квадов сетки рисуется в буфер глубины, видны только точки первого слоя */
@@ -638,11 +624,11 @@ function slider(parent, key, label, min, max, step, fmt, showIf) {
   top.append(l, b); row.append(top, inp); parent.appendChild(row);
   controls[key] = { upd, row, showIf }; upd();
 }
-function selectBox(parent, key, label, opts) {
+function selectBox(parent, key, label, opts, showIf) {
   const row = el('div', 'row'); row.appendChild(el('div', 'lbl', label));
   const s = el('select'); opts.forEach(([v, t]) => { const o = el('option'); o.value = v; o.textContent = t; s.appendChild(o); });
   s.onchange = () => { state[key] = s.value; change(key); refreshAll(); };
-  row.appendChild(s); parent.appendChild(row); controls[key] = { upd: () => { s.value = state[key]; } }; controls[key].upd();
+  row.appendChild(s); parent.appendChild(row); controls[key] = { upd: () => { s.value = state[key]; }, row, showIf }; controls[key].upd();
 }
 function swatches(parent, key, label) {
   const row = el('div', 'row'); row.appendChild(el('div', 'lbl', label));
@@ -653,18 +639,18 @@ function swatches(parent, key, label) {
   controls[key] = { upd: () => { btns.forEach(([b, c]) => b.classList.toggle('on', c.toLowerCase() === state[key].toLowerCase())); ci.value = state[key].toLowerCase(); } }; controls[key].upd();
 }
 function button(parent, text, fn, cls) { const b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.onclick = fn; parent.appendChild(b); return b; }
-function checkbox(parent, key, label) {
+function checkbox(parent, key, label, showIf) {
   const row = el('label', 'chk'), c = el('input'); c.type = 'checkbox'; c.onchange = () => { state[key] = c.checked; change(key); refreshAll(); };
-  row.append(c, document.createTextNode(label)); parent.appendChild(row); controls[key] = { upd: () => { c.checked = !!state[key]; } }; controls[key].upd();
+  row.append(c, document.createTextNode(label)); parent.appendChild(row); controls[key] = { upd: () => { c.checked = !!state[key]; }, row, showIf }; controls[key].upd();
 }
-function refreshAll() { if (typeof gT !== 'undefined') { const sh = state.surface === 'ship'; g2.parentElement.style.display = sh ? 'none' : ''; g2b.parentElement.style.display = sh ? 'none' : ''; gT.parentElement.style.display = (sh || state.surface === 'number') ? '' : 'none'; } Object.values(controls).forEach(c => { c.upd(); if (c.showIf) c.row.style.display = c.showIf() ? '' : 'none'; }); segUpdate(); document.querySelectorAll('#ui input[type=range]').forEach(setP); }
+function refreshAll() { if (typeof gT !== 'undefined') { const sh = state.surface === 'ship', nw = NEWS.has(state.surface); g2.parentElement.style.display = (sh || nw) ? 'none' : ''; g2b.parentElement.style.display = (sh || nw) ? 'none' : ''; gT.parentElement.style.display = (sh || nw) ? '' : 'none'; } Object.values(controls).forEach(c => { c.upd(); if (c.showIf) c.row.style.display = c.showIf() ? '' : 'none'; }); segUpdate(); document.querySelectorAll('#ui input[type=range]').forEach(setP); }
 function syncT() { if (controls.t) controls.t.upd(); }
 
 /* тип графики */
 const PS = pane('shape', 'Форма'), PD = pane('dots', 'Точки'), PC = pane('cam', 'Камера'), PM = pane('motion', 'Движение'), PE = pane('export', 'Экспорт');
 const g1 = section(PS, 'Тип графики');
 const seg = el('div', 'chips'), segB = {};
-[['wave', 'Волна'], ['depth', 'Карта глубин'], ['storm', 'Шторм'], ['sonar', 'Сонар'], ['flow', 'Течения'], ['dunes', 'Барханы'], ['cells', 'Ячейки'], ['rings', 'Кольца'], ['spiral', 'Спираль'], ['rays', 'Лучи'], ['number', 'Число'], ['ship', 'Титаник']].forEach(([id, t]) => {
+[['wave', 'Волна'], ['depth', 'Карта глубин'], ['storm', 'Шторм'], ['sonar', 'Сонар'], ['flow', 'Течения'], ['dunes', 'Барханы'], ['cells', 'Ячейки'], ['radial', 'Радиальное'], ['ship', 'Титаник']].forEach(([id, t]) => {
   const b = el('button', '', t); b.onclick = () => { Object.assign(state, { edgeFade: 0.6, edgeWidth: 0.25 }, PRESETS[id]); change('surface'); dirtyBuild = true; refreshAll(); };
   seg.appendChild(b); segB[id] = b;
 });
@@ -681,17 +667,24 @@ button(rowSeed, 'Новая вариация', () => {
 button(rowSeed, 'Сбросить всё', () => { Object.assign(state, BASE, PRESETS.wave); state.map = cloneMap(); change('surface'); dirtyBuild = true; refreshAll(); });
 g1.appendChild(rowSeed);
 const gT = section(PS, 'Параметры объекта');
-{ const show = () => state.surface === 'number';
-  const row = el('div', 'row'); row.appendChild(el('div', 'lbl', 'Число (шрифт Inter Black)'));
-  const inp = el('input'); inp.type = 'text'; inp.maxLength = 6; inp.inputMode = 'numeric'; inp.style.cssText = 'width:100%;background:#0c0e22;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit';
-  inp.oninput = () => { const v = inp.value.replace(/[^0-9]/g, '').slice(0, 6); if (v !== inp.value) inp.value = v; state.num = v || '0'; change('num'); };
-  row.appendChild(inp); gT.appendChild(row); controls.num = { upd: () => { inp.value = state.num; }, row, showIf: show }; controls.num.upd();
-  slider(gT, 'numSize', 'Размер числа', 0.2, 1, 0.01, null, show);
-  slider(gT, 'numTrack', 'Расстояние между цифрами', -0.15, 0.4, 0.005, null, show);
-  slider(gT, 'numHeight', 'Высота выдавливания', 0, 1.5, 0.01, null, show);
-  slider(gT, 'numSlope', 'Ширина склона', 0, 2.5, 0.01, null, show);
-  slider(gT, 'numRound', 'Скругление вершины', 0, 1, 0.01, null, show); }
-
+{ const ra = () => state.surface === 'radial', rt = () => ra() && state.rType !== 'none';
+  selectBox(gT, 'radMode', 'Распределение точек', [['phyllo', 'Подсолнух (спираль Фогеля)'], ['rings', 'Концентрические кольца'], ['polar', 'Лучи (полярная сетка)']], ra);
+  slider(gT, 'polN', 'Число лучей сетки', 4, 90, 1, null, () => ra() && state.radMode === 'polar');
+  slider(gT, 'rad', 'Радиус распределения', 0.4, 3, 0.01, null, ra);
+  slider(gT, 'radSpread', 'Сгущение к центру', 0.6, 2.5, 0.01, null, ra);
+  slider(gT, 'rEdge', 'Размер точек к краю', -1, 1, 0.01, null, ra);
+  slider(gT, 'cMask', 'Маска центра: радиус', 0, 0.9, 0.005, null, ra);
+  slider(gT, 'cSoft', 'Маска центра: мягкость градиента', 0, 1, 0.01, null, () => ra() && state.cMask > 0);
+  slider(gT, 'ox', 'Центр по горизонтали', -1.5, 1.5, 0.01, null, ra);
+  slider(gT, 'oy', 'Центр по вертикали', -1.5, 1.5, 0.01, null, ra);
+  selectBox(gT, 'rType', 'Радиальный шум', [['none', 'Нет'], ['rays', 'Лучи'], ['waves', 'Концентрические волны (синусоида)'], ['saw', 'Концентрические волны (пила, резкий спад)'], ['swirl', 'Закрутка (спиральные рукава)'], ['organic', 'Органический (симплекс)']], ra);
+  slider(gT, 'rN', 'Число лучей / волн / рукавов', 2, 90, 1, null, () => rt() && state.rType !== 'organic');
+  slider(gT, 'rCurve', 'Кривая градиента в кольце', 0.4, 3, 0.01, null, () => ra() && state.rType === 'saw');
+  checkbox(gT, 'rFlip', 'Перевернуть: пик и обрыв у внутреннего края', () => ra() && state.rType === 'saw');
+  slider(gT, 'rTw', 'Витки закрутки', 0, 12, 0.1, null, () => ra() && state.rType === 'swirl');
+  slider(gT, 'rShift', 'Сила шума: смещение точек', 0, 1, 0.01, null, rt);
+  slider(gT, 'rAmp', 'Сила шума: высота', 0, 1.5, 0.01, null, rt);
+  slider(gT, 'rWob', 'Неровность', 0, 1, 0.01, null, rt); }
 { const show = () => state.surface === 'ship';
   slider(gT, 'shipSize', 'Размер корабля', 0.4, 1.1, 0.01, null, show);
   slider(gT, 'shipAngle', 'Поворот корабля, °', -90, 90, 0.5, null, show);
@@ -703,12 +696,7 @@ const gT = section(PS, 'Параметры объекта');
 /* шум */
 const g2 = section(PS, 'Рельеф');
 selectBox(g2, 'noise', 'Тип шума', NOISES);
-slider(g2, 'scale', 'Масштаб', 0.2, 4, 0.01, null, () => !GEO.has(state.noise));
-{ const geo = () => GEO.has(state.noise);
-  slider(g2, 'reps', 'Число повторов (колец, витков, лопастей)', 2, 60, 1, null, geo);
-  slider(g2, 'arms', 'Число рукавов спирали', 1, 8, 1, null, () => state.noise === 'spiral');
-  slider(g2, 'cx', 'Центр по горизонтали', -1.5, 1.5, 0.01, null, geo);
-  slider(g2, 'cy', 'Центр по вертикали', -1.5, 1.5, 0.01, null, geo); }
+slider(g2, 'scale', 'Масштаб', 0.2, 4, 0.01);
 slider(g2, 'amp', 'Высота рельефа', 0, 2, 0.01);
 slider(g2, 'warp', 'Искажение', 0, 2, 0.01);
 slider(g2, 'steps', 'Число ступеней', 2, 24, 1, null, () => state.noise === 'terraced');
@@ -988,6 +976,7 @@ const g7c = section(PE, 'Параметры сцены');
 /* панель экспорта внизу — доступна на любой вкладке */
 { const dm = $('#dockMain');
   button(dm, 'Скачать SVG', exportSVG);
+  button(dm, 'Скачать PDF (CMYK)', exportPDF);
   const pb = button(dm, 'Скачать PNG', savePNG); window.upLbl = () => { pb.title = `PNG ${state.pngW}×${state.pngH}`; }; upLbl();
   button(dm, 'Копировать SVG', copySVG);
   button(dm, 'Копировать PNG', copyPNG); }
@@ -1050,6 +1039,79 @@ async function exportSVG() {
   const info = `SVG: ${s.n.toLocaleString('ru-RU')} кругов, ${(s.text.length / 1048576).toFixed(1)} МБ. `;
   setStatus(ok === 'declined' ? info + 'Сохранение отменено.' : ok ? info + 'Если файл не появился, нажмите «Копировать SVG» и вставьте в файл .svg.' : info + 'Скачивание недоступно — используйте «Копировать SVG».');
 }
+
+/* ---------- PDF (CMYK, вектор) ---------- */
+/* CMYK из брендбука (M-Geo Guideline, стр. 18) — только для трёх фирменных цветов; без Pantone. Палитра приложения остаётся в RGB, пересчёт только при экспорте PDF. */
+const BRAND_CMYK = { '#0F1021': [1, 0.81, 0.51, 0.68], '#FFFFFF': [0, 0, 0, 0], '#43D7FF': [0.59, 0, 0.03, 0] };
+function gradCMYK() { /* голубой = Ocean Blue из брендбука, остальные стопы пересчитаны из RGB палитры приложения */
+  const N = Math.max(2, Math.round(state.gradSteps)), P = gStops(), C = GRAD_COLS.map(hexToCMYK), cols = [];
+  for (let b = 0; b < N; b++) {
+    const t = b / (N - 1); let c;
+    if (t <= P[0]) c = C[0]; else if (t >= P[2]) c = C[2];
+    else { const i = t < P[1] ? 0 : 1, f = Math.max(0, Math.min(1, (t - P[i]) / Math.max(1e-6, P[i + 1] - P[i]))); c = [0, 1, 2, 3].map(k => C[i][k] + (C[i + 1][k] - C[i][k]) * f); }
+    cols.push(c);
+  }
+  return cols;
+}
+function hexToCMYK(h) {
+  const bk = BRAND_CMYK[h.toUpperCase()]; if (bk) return bk;
+  const n = parseInt(h.replace('#', ''), 16), R = (n >> 16 & 255) / 255, G = (n >> 8 & 255) / 255, B = (n & 255) / 255;
+  const K = 1 - Math.max(R, G, B); if (K >= 1) return [0, 0, 0, 1];
+  return [(1 - R - K) / (1 - K), (1 - G - K) / (1 - K), (1 - B - K) / (1 - K), K];
+}
+function makePDF() {
+  const F = curFormat(), pr = project(F.w, F.h, 1), sc = F.u === 'mm' ? 72 / 25.4 : 1, W = F.w * sc, H = F.h * sc;
+  const f = v => (Math.round(v * 100) / 100).toString(), kk = 0.5522847498;
+  const ck = h => hexToCMYK(h).map(v => v.toFixed(4)).join(' '), ckv = c => c.map(v => v.toFixed(4)).join(' ');
+  const out = [];
+  if (state.bgInSvg) out.push(`${ck(state.bg)} k\n0 0 ${f(W)} ${f(H)} re f\n`);
+  const circles = ids => {
+    let chunk = [], cnt = 0;
+    for (const i of ids) {
+      const x = pr.xs[i] * sc, y = H - pr.ys[i] * sc, r = Math.max(0.01, pr.rs[i] * sc), q = r * kk;
+      chunk.push(`${f(x + r)} ${f(y)} m ${f(x + r)} ${f(y + q)} ${f(x + q)} ${f(y + r)} ${f(x)} ${f(y + r)} c ${f(x - q)} ${f(y + r)} ${f(x - r)} ${f(y + q)} ${f(x - r)} ${f(y)} c ${f(x - r)} ${f(y - q)} ${f(x - q)} ${f(y - r)} ${f(x)} ${f(y - r)} c ${f(x + q)} ${f(y - r)} ${f(x + r)} ${f(y - q)} ${f(x + r)} ${f(y)} c`);
+      if (++cnt % 400 === 0) { chunk.push('f'); }
+    }
+    chunk.push('f'); return chunk.join('\n') + '\n';
+  };
+  if (state.grad) { const gc = gradCMYK(), gb = gc.map(() => []); for (let i = 0; i < pr.n; i++) gb[pr.cl[i]].push(i); gb.forEach((ids, b) => { if (ids.length) out.push(`${ckv(gc[b])} k\n` + circles(ids)); }); }
+  else for (let pass = 0; pass < 2; pass++) {
+    if (pass === 1 && !state.accentShare) break;
+    const ids = []; for (let i = 0; i < pr.n; i++) if (pr.ac[i] === pass) ids.push(i);
+    out.push(`${ck(pass ? state.accent : state.fg)} k\n` + circles(ids));
+  }
+  return { content: out.join(''), W, H, n: pr.n };
+}
+async function pdfBytes() {
+  const p = makePDF(), enc = new TextEncoder();
+  let body = enc.encode(p.content), filt = '';
+  if (typeof CompressionStream !== 'undefined') {
+    try { const cs = new Blob([body]).stream().pipeThrough(new CompressionStream('deflate')); body = new Uint8Array(await new Response(cs).arrayBuffer()); filt = ' /Filter /FlateDecode'; } catch (e) {}
+  }
+  const chunks = [], offs = []; let len = 0;
+  const push = b => { const u = typeof b === 'string' ? enc.encode(b) : b; chunks.push(u); len += u.length; };
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj = (i, s) => { offs[i] = len; push(`${i} 0 obj\n${s}\nendobj\n`); };
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${p.W.toFixed(2)} ${p.H.toFixed(2)}] /Contents 4 0 R /Resources << >> >>`);
+  offs[4] = len; push(`4 0 obj\n<< /Length ${body.length}${filt} >>\nstream\n`); push(body); push('\nendstream\nendobj\n');
+  const xr = len; let x = `xref\n0 5\n0000000000 65535 f \n`;
+  for (let i = 1; i <= 4; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  push(x + `trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  const all = new Uint8Array(len); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  return { bytes: all, n: p.n };
+}
+async function exportPDF() {
+  setStatus('Готовлю PDF (CMYK)…'); await new Promise(r => setTimeout(r, 30));
+  try {
+    const { bytes, n } = await pdfBytes(), name = `mgeo-pattern-${state.surface}-${state.seed}-cmyk.pdf`;
+    const info = `PDF CMYK: ${n.toLocaleString('ru-RU')} кругов, ${(bytes.length / 1048576).toFixed(1)} МБ. `;
+    if (window.claude && window.claude.use) { try { const d = await window.claude.use('downloads'); if (d) { let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); await d.save({ filename: name, data: btoa(bin), encoding: 'base64' }); setStatus(info + 'Сохранён.'); return; } } catch (e) {} }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    setStatus(info + 'Фирменные цвета по брендбуку, остальные пересчитаны из RGB без ICC-профиля.');
+  } catch (e) { setStatus('Не удалось создать PDF: ' + e.message); }
+}
 function copySVG() { const s = makeSVG(); copyText(s.text, `SVG скопирован: ${s.n.toLocaleString('ru-RU')} кругов. Вставьте в текстовый файл и сохраните как .svg.`); }
 function copyText(text, okMsg) {
   const fallback = () => { $('#modalText').value = text; $('#modal').style.display = 'flex'; $('#modalText').select(); setStatus('Буфер обмена недоступен: текст показан в окне, скопируйте вручную.'); };
@@ -1099,7 +1161,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyZ') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
   else if (e.code === 'KeyY') { e.preventDefault(); redo(); }
 });
-window.__mgeo = { renderPNG, rotMatrix, state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
+window.__mgeo = { pdfBytes, renderPNG, rotMatrix, state, makeSVG, build, project, get count() { return count; }, refreshAll, change };
 })();
 </script>
 </body>
