@@ -151,7 +151,7 @@ audio{width:100%;margin:8px 0 12px;height:34px;display:none}
 <h4>Отмена действий</h4><p><kbd>Ctrl</kbd>+<kbd>Z</kbd> отменяет последнее изменение, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> или <kbd>Ctrl</kbd>+<kbd>Y</kbd> возвращает его. Работает на любой раскладке. То же делают две стрелки вверху панели. История хранит последние 100 шагов, ползунок и поворот мышью считаются одним шагом.</p>
 <h4>Экспорт для печати</h4><ul>
 <li><b>Скачать SVG</b> — вектор, каждая точка отдельный круг. Размер кадра задаётся форматом на вкладке «Экспорт». «Фон внутри SVG» выключите, если фон не нужен.</li>
-<li><b>Скачать PDF (CMYK)</b> — вектор, каждая точка отдельный круг, палитра приложения остаётся в RGB, при экспорте цвета пересчитываются в CMYK (Deep Blue, Ocean Blue и белый — по значениям брендбука, остальные из RGB без ICC-профиля). Открывается в Illustrator и InDesign без потери вектора.</li>
+<li><b>Скачать PDF (CMYK)</b> — вектор, каждая точка отдельный круг, палитра приложения остаётся в RGB, при экспорте цвета пересчитываются в CMYK (Deep Blue, Ocean Blue, белый и градиент — точно по значениям брендбука, прочие из RGB без ICC-профиля). Открывается в Illustrator и InDesign без потери вектора.</li>
 <li><b>Скачать PNG</b> — прозрачный фон, размер задаётся шириной и высотой в пикселях. <b>Копировать</b> кладёт результат в буфер обмена.</li>
 <li>Если браузер не даёт скачать файл, используйте «Копировать SVG» и вставьте текст в пустой файл с расширением .svg.</li></ul>
 <h4>Сохранить и повторить</h4><p>На вкладке «Экспорт» можно скачать параметры сцены в .json и позже загрузить их обратно, чтобы получить тот же рисунок. Настройки также запоминаются в браузере.</p>
@@ -1043,8 +1043,9 @@ async function exportSVG() {
 /* ---------- PDF (CMYK, вектор) ---------- */
 /* CMYK из брендбука (M-Geo Guideline, стр. 18) — только для трёх фирменных цветов; без Pantone. Палитра приложения остаётся в RGB, пересчёт только при экспорте PDF. */
 const BRAND_CMYK = { '#0F1021': [1, 0.81, 0.51, 0.68], '#FFFFFF': [0, 0, 0, 0], '#43D7FF': [0.59, 0, 0.03, 0] };
-function gradCMYK() { /* голубой = Ocean Blue из брендбука, остальные стопы пересчитаны из RGB палитры приложения */
-  const N = Math.max(2, Math.round(state.gradSteps)), P = gStops(), C = GRAD_COLS.map(hexToCMYK), cols = [];
+const GRAD_CMYK = [[0.59, 0, 0.03, 0], [0.62, 0, 1, 0], [0.12, 0, 0.95, 0]]; /* Ocean Blue → зелёный → жёлтый Citric Gradient, точно по брендбуку */
+function gradCMYK() {
+  const N = Math.max(2, Math.round(state.gradSteps)), P = gStops(), C = GRAD_CMYK, cols = [];
   for (let b = 0; b < N; b++) {
     const t = b / (N - 1); let c;
     if (t <= P[0]) c = C[0]; else if (t >= P[2]) c = C[2];
@@ -1109,7 +1110,7 @@ async function exportPDF() {
     const info = `PDF CMYK: ${n.toLocaleString('ru-RU')} кругов, ${(bytes.length / 1048576).toFixed(1)} МБ. `;
     if (window.claude && window.claude.use) { try { const d = await window.claude.use('downloads'); if (d) { let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); await d.save({ filename: name, data: btoa(bin), encoding: 'base64' }); setStatus(info + 'Сохранён.'); return; } } catch (e) {} }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    setStatus(info + 'Фирменные цвета по брендбуку, остальные пересчитаны из RGB без ICC-профиля.');
+    setStatus(info + 'Фирменные цвета и градиент по брендбуку, прочие пересчитаны из RGB без ICC-профиля.');
   } catch (e) { setStatus('Не удалось создать PDF: ' + e.message); }
 }
 function copySVG() { const s = makeSVG(); copyText(s.text, `SVG скопирован: ${s.n.toLocaleString('ru-RU')} кругов. Вставьте в текстовый файл и сохраните как .svg.`); }
